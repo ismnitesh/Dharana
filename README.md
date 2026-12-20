@@ -23,3 +23,17 @@ Engineering context gets trapped across terminal agents (`agy`, `codex`, Claude 
 ## Status
 
 🚧 **Phase 1 — In Development** (Secure MCP Core & OAuth 2.1 Gateway)
+
+## Working on Dharana
+
+Start with the [documentation index](docs/README.md) and [engineering rules](AGENTS.md).
+The first implementation task is Milestone 1.1 in the [roadmap](docs/ROADMAP.md).
+
+| Repository skill | When to use it |
+|---|---|
+| [`$implement-milestone`](.agents/skills/implement-milestone/SKILL.md) | Plan a milestone, write failing tests and verify the result |
+| [`$write-adr`](.agents/skills/write-adr/SKILL.md) | Record an architectural decision and its tradeoffs |
+| [`$verify-mcp-conformance`](.agents/skills/verify-mcp-conformance/SKILL.md) | Check gateway, authorization and retrieval behavior |
+
+See [project settings](.codex/config.toml) for the Codex trust example.
+With pre-commit installed, run `pre-commit install` from the repository root to enable the Gitleaks and Ruff hooks.
