@@ -1,0 +1,22 @@
+# Dharana Documentation
+
+All product specifications, architecture designs, security invariants, decision records, and task plans live in this directory and are treated as living engineering artifacts.
+
+## Document Index
+
+| Path | Purpose | Update Cadence |
+|---|---|---|
+| [`SPEC.md`](./SPEC.md) | Product vision, user journeys, MCP tool contracts, NFRs, and eval targets | When product scope or tool schemas change |
+| [`ARCHITECTURE.md`](./ARCHITECTURE.md) | Component topology, Python module boundaries, Postgres/Graph schemas, and data flows | When modules, schemas, or infra change |
+| [`ROADMAP.md`](./ROADMAP.md) | Phased milestones (Phase 1–4) with concrete tasks and exit criteria | Mark tasks complete and refine upcoming milestones |
+| [`SECURITY.md`](./SECURITY.md) | Threat model, OAuth 2.1 requirements, tenant isolation, DLP rules, and test matrix | Whenever auth, scopes, or security controls change |
+| [`adr/`](./adr/) | Immutable Architecture Decision Records (MADR format) | Add a new numbered ADR for every major technical decision |
+| [`plans/`](./plans/) | Ephemeral per-milestone implementation plans generated before coding | Create per feature/milestone; keep committed for traceability |
+
+## Architecture Decision Records
+
+- [ADR-0000: ADR Template](./adr/0000-template.md)
+- [ADR-0001: Wrap `graphiti-core` Behind a Custom Authenticated MCP Gateway](./adr/0001-wrap-graphiti-core-behind-oauth-gateway.md)
+- [ADR-0002: Async Write-Side Extraction with Synchronous Durability and DLP Redaction](./adr/0002-async-ingestion-and-dlp-pipeline.md)
+- [ADR-0003: OAuth 2.1 Resource Server with CIMD Primary and DCR/Manual Fallback](./adr/0003-oauth21-resource-server-and-client-registration.md)
+- [ADR-0004 — Python project tooling and startup validation](./adr/0004-bootstrap-tooling.md)

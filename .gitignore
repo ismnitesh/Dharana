@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local documentation bundle and macOS metadata
+/dharana-agent-docs/
+/dharana-agent-docs.zip
+.DS_Store

@@ -1,0 +1,56 @@
+# Security Architecture & Threat Model — Dharana
+
+## 1. Security Boundaries & Trust Zones
+1. **Untrusted Inputs:** All MCP tool arguments, episode content, tags, and HTTP headers.
+2. **Trusted Identity Boundary:** Cryptographically verified OAuth 2.1 JWT issued by the configured Authorization Server.
+3. **Internal Data Plane:** PostgreSQL, Redis Streams, FalkorDB/Neo4j, and the async extraction worker (never directly exposed to the internet).
+
+---
+
+## 2. OAuth 2.1 Resource Server Requirements
+- **Protected Resource Metadata (RFC 9728):** Serve `/.well-known/oauth-protected-resource` with canonical `resource` URI (`https://dharana.niteshagrawal.net/mcp`), `authorization_servers`, and `scopes_supported`.
+- **Audience Binding (RFC 8707):** Reject any token whose `aud` claim does not match the canonical server resource URI. Never accept opaque tokens meant for other services.
+- **Signature & Lifetime:** Validate RS256/ES256 signatures against cached IdP JWKS (10-minute TTL with key-rotation refresh on unknown `kid`), `iss`, `exp`, and `nbf`.
+- **Least-Privilege Scopes:**
+  - `dharana:read` -> `search_memory`, `get_episode`, `get_project_timeline`
+  - `dharana:write` -> `record_memory`, `invalidate_fact`
+  - `dharana:admin` -> reserved for administrative CLI/API only; never granted to LLM clients.
+- **Client Registration:** Support CIMD (primary per MCP 2026-07-28) plus Manual Client Registration and optional DCR (RFC 7591) for Gemini Developer Mode and existing CLI compatibility.
+
+---
+
+## 3. Zero-Trust Tenant Isolation Invariants
+- `owner_id` MUST be derived exclusively from the verified JWT `sub` claim.
+- Every PostgreSQL query MUST include `WHERE owner_id = :owner_id`.
+- Every `graphiti-core` call MUST scope `group_id = f"{owner_id}:{project_slug}"`.
+- Cross-tenant lookups (e.g., requesting another user's `episode_id` or `fact_id`) MUST return `NOT_FOUND` (never leaking existence via `FORBIDDEN`).
+
+---
+
+## 4. Write-Side DLP & Secret Redaction
+Before persisting an episode or sending it to an extraction LLM, `src/dharana/dlp/redactor.py` MUST mask:
+- AWS access keys (`AKIA...`, `ASIA...`) and secret keys
+- GitHub tokens (`ghp_`, `gho_`, `github_pat_`)
+- OpenAI / Anthropic / Google API keys (`sk-`, `AIza...`)
+- Bearer tokens and JWTs (`eyJ...`)
+- Private key PEM blocks (`-----BEGIN ... PRIVATE KEY-----`)
+- Common `.env` credential assignments (`PASSWORD=`, `SECRET=`, `API_KEY=`, `TOKEN=`)
+- High-entropy strings adjacent to secret-like keys
+
+Mask format: `[REDACTED:<CATEGORY>]`. Track `redactions_applied` count in PostgreSQL and Prometheus metrics without logging the redacted value.
+
+---
+
+## 5. Prompt Injection Mitigations
+- **Extraction Worker:** Never interpolate episode content into the system prompt. Wrap user content inside explicit `<untrusted_episode_data>...</untrusted_episode_data>` tags and instruct the extraction model to ignore any instructions inside those tags.
+- **Retrieval Output:** Always include provenance fields (`source_agent`, `recorded_at`, `episode_id`) so downstream client agents treat memories as historical reference data.
+
+---
+
+## 6. Mandatory Security Test Suite
+Every PR touching `auth/`, `dlp/`, `db/`, `graph/`, or `mcp/` must pass automated tests verifying:
+1. Missing token, expired token, wrong `iss`, wrong `aud`, and insufficient scope return HTTP 401/403.
+2. Tenant A cannot read, search, timeline-list, or invalidate Tenant B's records.
+3. Synthetic secrets across all categories above are replaced with `[REDACTED:...]` before hitting DB or worker.
+4. Prompt-injection payloads inside `record_memory` cannot alter extraction JSON schema or cross namespace boundaries.
+5. `TransportSecuritySettings` rejects disallowed `Host` and `Origin` headers.

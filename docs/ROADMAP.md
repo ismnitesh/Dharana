@@ -1,0 +1,66 @@
+# Implementation Roadmap — Dharana
+
+Codex and human contributors should implement milestones sequentially. Each milestone must meet its **Exit Criteria** before advancing.
+
+---
+
+## Phase 1: Secure MCP Core & Durable Ingestion (Weeks 1–2)
+
+### Milestone 1.1 — Project Bootstrap & Quality Gates
+- [x] Initialize `pyproject.toml` (`uv`, Python 3.12+, `ruff`, `mypy --strict`, `pytest`, `pytest-asyncio`)
+- [x] Create `src/dharana/` package skeleton and `config.py` (`pydantic-settings`)
+- [x] Add `docker-compose.yml` (PostgreSQL 16, Redis 7, FalkorDB) and `.env.example`
+- [x] Add GitHub Actions CI workflow (`.github/workflows/ci.yml`: `ruff`, `mypy`, `pytest tests/unit`, `gitleaks`)
+- **Exit Criteria:** `uv sync && uv run ruff check . && uv run mypy src tests && uv run pytest tests/unit` all pass cleanly.
+
+### Milestone 1.2 — PostgreSQL Persistence & DLP Redactor
+- [ ] Implement `src/dharana/dlp/redactor.py` with regex + entropy secret detection and unit test suite covering AWS keys, GitHub PATs, JWTs, PEM blocks, and `.env` assignments
+- [ ] Implement SQLAlchemy 2.0 async models (`projects`, `episodes`, `audit_events`) + initial Alembic migration
+- [ ] Implement owner-scoped repositories (`src/dharana/db/repositories.py`) with deduplication (`idempotency_key` + `content_sha256`)
+- **Exit Criteria:** Unit + Postgres integration tests verify tenant A cannot read tenant B's episodes and secrets are masked before DB write.
+
+### Milestone 1.3 — OAuth 2.1 Resource Server & FastMCP Gateway
+- [ ] Implement `src/dharana/auth/verifier.py` (JWKS cache, `exp`, `iss`, RFC 8707 `aud`, scope enforcement)
+- [ ] Expose `/.well-known/oauth-protected-resource` (RFC 9728) and `/healthz` + `/readyz`
+- [ ] Build FastMCP Streamable HTTP gateway (`/mcp`) with `TransportSecuritySettings`, `ToolAnnotations`, and structured error mapping
+- [ ] Wire `record_memory`, `get_episode`, and `get_project_timeline` end-to-end (with Redis Streams enqueue)
+- **Exit Criteria:** Passes `npx @modelcontextprotocol/inspector`; rejects invalid `aud`, expired tokens, and missing scopes with 401/403; `record_memory` acknowledges in < 250 ms.
+
+---
+
+## Phase 2: Bi-Temporal Brain & Hybrid Retrieval (Weeks 3–4)
+
+### Milestone 2.1 — Async Worker & `graphiti-core` Engine
+- [ ] Define prescribed engineering ontology in `src/dharana/graph/ontology.py`
+- [ ] Wrap `graphiti-core` in `src/dharana/graph/engine.py` with strict `group_id = f"{owner_id}:{project}"` binding and `<untrusted_episode_data>` prompt-injection framing
+- [ ] Implement Redis Streams worker (`src/dharana/worker/runner.py`) with `SEMAPHORE_LIMIT`, retry backoff, status transitions (`queued -> processing -> indexed | failed`), and DLQ
+- **Exit Criteria:** Submitting two contradictory episodes invalidates the older graph edge (`invalid_at` populated) without deleting historical provenance.
+
+### Milestone 2.2 — Hybrid Retrieval, Temporal Queries & Invalidation
+- [ ] Implement `search_memory` with parallel vector + BM25 + graph traversal, RRF ranking, `as_of` temporal filtering, and 2,500-token ceiling
+- [ ] Implement `invalidate_fact` with owner verification and audit logging
+- [ ] Build `tests/evals/` benchmark harness (50+ multi-session engineering episodes)
+- **Exit Criteria:** `search_memory` p95 < 400 ms; Recall@5 > 85%; temporal accuracy > 95%; avg retrieved context < 800 tokens.
+
+---
+
+## Phase 3: Multi-Agent & Gemini Web/App Rollout (Week 5)
+
+### Milestone 3.1 — Deployment & Observability
+- [ ] Add production `Dockerfile` (multi-stage, non-root user) and Nginx reverse proxy config with TLS 1.3 for `dharana.niteshagrawal.net`
+- [ ] Configure Keycloak / IdP with RFC 8707 resource indicators, CIMD, and DCR/Manual Client Registration
+- [ ] Expose `/metrics` (Prometheus) and structured JSON logs (Loki-ready) + Grafana dashboard JSON
+- **Exit Criteria:** Live HTTPS endpoint passes OAuth 2.1 discovery and end-to-end tool calls over TLS.
+
+### Milestone 3.2 — Client Onboarding
+- [ ] Register remote MCP in `codex` (`codex mcp add dharana --url https://dharana.niteshagrawal.net/mcp`) and `agy`
+- [ ] Connect and validate all 5 tools in Gemini Apps Developer Mode (`gemini.google.com/devmode`), confirming read-only badges and write confirmation cards
+- [ ] Verify end-to-end terminal-to-Gemini-Web recall and cross-agent handoff
+- **Exit Criteria:** Live demo of `agy`/`codex` recording a memory and Gemini Web retrieving it with zero manual copying.
+
+---
+
+## Phase 4: Hardening & Ecosystem Expansion (Weeks 6+)
+- [ ] GitHub PR/merge webhook ingestion endpoint (OAuth Client Credentials)
+- [ ] Automated eval harness regression check in GitHub Actions
+- [ ] Optional multi-user shared workspace ACLs (`workspace_memberships`)
