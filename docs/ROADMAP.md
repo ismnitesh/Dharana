@@ -7,10 +7,10 @@ Codex and human contributors should implement milestones sequentially. Each mile
 ## Phase 1: Secure MCP Core & Durable Ingestion (Weeks 1–2)
 
 ### Milestone 1.1 — Project Bootstrap & Quality Gates
-- [ ] Initialize `pyproject.toml` (`uv`, Python 3.12+, `ruff`, `mypy --strict`, `pytest`, `pytest-asyncio`)
-- [ ] Create `src/dharana/` package skeleton and `config.py` (`pydantic-settings`)
-- [ ] Add `docker-compose.yml` (PostgreSQL 16, Redis 7, FalkorDB) and `.env.example`
-- [ ] Add GitHub Actions CI workflow (`.github/workflows/ci.yml`: `ruff`, `mypy`, `pytest tests/unit`, `gitleaks`)
+- [x] Initialize `pyproject.toml` (`uv`, Python 3.12+, `ruff`, `mypy --strict`, `pytest`, `pytest-asyncio`)
+- [x] Create `src/dharana/` package skeleton and `config.py` (`pydantic-settings`)
+- [x] Add `docker-compose.yml` (PostgreSQL 16, Redis 7, FalkorDB) and `.env.example`
+- [x] Add GitHub Actions CI workflow (`.github/workflows/ci.yml`: `ruff`, `mypy`, `pytest tests/unit`, `gitleaks`)
 - **Exit Criteria:** `uv sync && uv run ruff check . && uv run mypy src tests && uv run pytest tests/unit` all pass cleanly.
 
 ### Milestone 1.2 — PostgreSQL Persistence & DLP Redactor
