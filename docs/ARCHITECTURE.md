@@ -151,3 +151,19 @@ CREATE INDEX idx_audit_events_owner_created
 - `falkordb`: `falkordb/falkordb:latest` (lightweight bi-temporal graph backend)
 - `keycloak` (optional profile `auth`): local OAuth 2.1 IdP for full end-to-end PKCE/RFC 8707 testing
 - `dharana-gateway` & `dharana-worker`: run locally via `uv run` during rapid dev or containerized for integration parity
+
+## Bootstrap settings
+
+`Settings()` reads required environment variables. For local development,
+`Settings(_env_file=".env")` also loads the Compose file's environment values.
+Environment variables take precedence. Use the example file as a template.
+
+| Variable | Type | Local service |
+|---|---|---|
+| DHARANA_POSTGRES_URL | PostgresDsn | PostgreSQL on 127.0.0.1:5432 |
+| DHARANA_REDIS_URL | RedisDsn | Redis Streams on 127.0.0.1:6379 |
+| DHARANA_FALKORDB_URL | RedisDsn | FalkorDB on 127.0.0.1:6380 |
+
+Compose binds published ports to loopback. The local PostgreSQL URL expands
+`POSTGRES_PASSWORD` from the same file. Never log settings dumps or raw
+validation errors. See [ADR-0004](adr/0004-bootstrap-tooling.md).
