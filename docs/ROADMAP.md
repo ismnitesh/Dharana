@@ -14,9 +14,9 @@ Codex and human contributors should implement milestones sequentially. Each mile
 - **Exit Criteria:** `uv sync && uv run ruff check . && uv run mypy src tests && uv run pytest tests/unit` all pass cleanly.
 
 ### Milestone 1.2 — PostgreSQL Persistence & DLP Redactor
-- [ ] Implement `src/dharana/dlp/redactor.py` with regex + entropy secret detection and unit test suite covering AWS keys, GitHub PATs, JWTs, PEM blocks, and `.env` assignments
-- [ ] Implement SQLAlchemy 2.0 async models (`projects`, `episodes`, `audit_events`) + initial Alembic migration
-- [ ] Implement owner-scoped repositories (`src/dharana/db/repositories.py`) with deduplication (`idempotency_key` + `content_sha256`)
+- [x] Implement `src/dharana/dlp/redactor.py` with regex + entropy secret detection and unit test suite covering AWS keys, GitHub PATs, JWTs, PEM blocks, and `.env` assignments
+- [x] Implement SQLAlchemy 2.0 async models (`projects`, `episodes`, `audit_events`) + initial Alembic migration
+- [x] Implement owner-scoped repositories (`src/dharana/db/repositories.py`) with deduplication (`idempotency_key` + `content_sha256`)
 - **Exit Criteria:** Unit + Postgres integration tests verify tenant A cannot read tenant B's episodes and secrets are masked before DB write.
 
 ### Milestone 1.3 — OAuth 2.1 Resource Server & FastMCP Gateway

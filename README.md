@@ -58,3 +58,20 @@ The standalone `docker-compose` command works too. Named volumes retain data.
 
 This milestone provides settings and development infrastructure. The MCP
 gateway and ingestion worker are scheduled in the [roadmap](docs/ROADMAP.md).
+
+## Migrations and PostgreSQL tests
+
+Set `DHARANA_POSTGRES_URL` in the shell to the intended PostgreSQL database.
+Alembic reads the environment directly. Apply migrations with
+`uv run alembic upgrade head` and verify schema parity with `uv run alembic check`.
+
+Integration tests commit synthetic rows. Use a dedicated disposable database.
+Set `DHARANA_TEST_POSTGRES_URL` to its `postgresql+asyncpg://` URL and run:
+
+```sh
+DHARANA_POSTGRES_URL="${DHARANA_TEST_POSTGRES_URL:?}" uv run alembic upgrade head
+uv run pytest
+```
+
+Without the test URL, PostgreSQL tests skip. CI provisions PostgreSQL 16,
+checks migration reversibility on an empty database and runs the full suite.

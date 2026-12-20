@@ -7,6 +7,17 @@ permissions:
 jobs:
   python:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: dharana_test
+          POSTGRES_PASSWORD: local-fixture-only  # gitleaks:allow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d dharana_test"
+          --health-interval 3s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,7 +29,16 @@ jobs:
       - run: uv run --locked ruff format --check .
       - run: uv run --locked ruff check .
       - run: uv run --locked mypy src tests
-      - run: uv run --locked pytest tests/unit
+      - name: Verify migrations and run unit and PostgreSQL tests
+        env:
+          DHARANA_POSTGRES_URL: postgresql+asyncpg://postgres:local-fixture-only@localhost:5432/dharana_test  # gitleaks:allow
+        run: |
+          export DHARANA_TEST_POSTGRES_URL="$DHARANA_POSTGRES_URL"
+          uv run --locked alembic upgrade head
+          uv run --locked alembic check
+          uv run --locked alembic downgrade base
+          uv run --locked alembic upgrade head
+          uv run --locked pytest
       - run: docker compose --env-file .env.example config --quiet
 
   secrets:
