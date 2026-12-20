@@ -6,6 +6,9 @@ description: Plan and execute a Dharana roadmap milestone from docs/ROADMAP.md u
 # Implement Dharana Milestone
 
 ## Workflow
+
+Before editing, follow the task branch rules in AGENTS.md. Create a new branch per task and make small, focused commits. After the verification gate, push to the matching branch on origin and verify its tip.
+
 1. **Ground in Specs:** Read `docs/ROADMAP.md` for the target milestone, plus relevant sections of `docs/SPEC.md`, `docs/ARCHITECTURE.md`, and `docs/SECURITY.md`.
 2. **Verify Current SDK Docs:** If the task touches `mcp` (FastMCP), `graphiti-core`, `sqlalchemy`, or OAuth 2.1 metadata, query Context7 first to verify current APIs and signatures.
 3. **Write a Task Plan:** Create `docs/plans/YYYY-MM-DD-<milestone-slug>.md` listing exact files to create/modify, test cases to write first, and verification commands.

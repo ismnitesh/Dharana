@@ -64,6 +64,12 @@ docs/                  # Specs, architecture, roadmap, security, ADRs, and task 
 - **No secrets in repo:** Never commit `.env`, API keys, JWTs, or private keys. Test fixtures must use clearly fake placeholder values marked safe for `gitleaks`.
 - **Actionable MCP errors:** Return structured MCP tool errors (`isError=True`) with recovery guidance; never leak raw tracebacks to clients.
 
+## Task branches and commits
+
+- Before starting each implementation task, create a fresh branch named for the task, such as `chore/1.1-project-bootstrap`. Start from updated main unless the task depends on an unmerged branch. Identify that base explicitly. Never implement directly on main.
+- Keep commits small and focused on a single change. Stage only related files and leave unrelated work untouched.
+- After verification, push the task commits to the same branch on origin with `git push -u origin HEAD`. Confirm the remote tip matches local HEAD. Report the branch and any checks that could not run. Do not merge automatically.
+
 ## Approval Boundaries
-- **Run freely:** File edits inside repo, `uv run ruff`, `uv run mypy`, `uv run pytest`, `gitleaks`, local read-only inspections.
-- **Ask before executing:** Adding new third-party dependencies, running `git push` or destructive git operations, modifying Docker host/production deployment configs, or changing OAuth issuer/audience contracts.
+- **Run freely:** File edits inside repo, `uv run ruff`, `uv run mypy`, `uv run pytest`, `gitleaks`, local read-only inspections, creating task branches, focused local commits and ordinary pushes to the corresponding task branch on origin.
+- **Ask before executing:** Adding new third-party dependencies, pushing to main or any other destination, force pushes or destructive Git operations, modifying Docker host/production deployment configs, or changing OAuth issuer/audience contracts.
