@@ -80,32 +80,34 @@ CREATE TABLE projects (
     slug        TEXT NOT NULL,
     description TEXT NOT NULL DEFAULT '',
     created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    UNIQUE (owner_id, slug)
+    UNIQUE (owner_id, slug),
+    UNIQUE (owner_id, id)
 );
 
 CREATE TABLE episodes (
-    id                   TEXT PRIMARY KEY,          -- ULID (e.g. ep_01J...)
+    id                   TEXT PRIMARY KEY,          -- UUID string
     owner_id             TEXT NOT NULL,
-    project_id           UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    project_id           UUID NOT NULL,
     title                TEXT NOT NULL,
     raw_content_redacted TEXT NOT NULL,
     content_sha256       TEXT NOT NULL,
     memory_type          TEXT NOT NULL,
     source_agent         TEXT NOT NULL DEFAULT 'unknown',
     tags                 JSONB NOT NULL DEFAULT '[]'::jsonb,
-    idempotency_key      TEXT,
+    idempotency_key      TEXT, -- SHA-256 digest
     redactions_applied   INTEGER NOT NULL DEFAULT 0,
     status               TEXT NOT NULL DEFAULT 'queued', -- queued | processing | indexed | failed
     error_message        TEXT,
     created_at           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     processed_at         TIMESTAMPTZ,
+    FOREIGN KEY (owner_id, project_id) REFERENCES projects(owner_id, id) ON DELETE CASCADE,
     UNIQUE (owner_id, project_id, idempotency_key)
 );
 
 CREATE INDEX idx_episodes_owner_project_created
     ON episodes (owner_id, project_id, created_at DESC);
 
-CREATE INDEX idx_episodes_dedup
+CREATE UNIQUE INDEX idx_episodes_dedup
     ON episodes (owner_id, project_id, content_sha256);
 
 CREATE TABLE audit_events (
@@ -130,7 +132,7 @@ CREATE INDEX idx_audit_events_owner_created
 ### Write Path (`record_memory`)
 1. Gateway validates OAuth 2.1 token (`aud`, `exp`, `dharana:write` scope) and derives `owner_id = claims["sub"]`.
 2. Validate slug, content length (<= 12 KB), and `memory_type`.
-3. Run `dlp.redactor.redact(content)` -> `(redacted_content, count)`.
+3. Mask content, title, source agent and each tag before SQL. Count all replacements and hash the optional idempotency key. See [ADR-0005](adr/0005-postgres-dlp.md).
 4. Compute `content_sha256` on `redacted_content`. Check `(owner_id, project_id, idempotency_key)` and `(owner_id, project_id, content_sha256)` for deduplication.
 5. Persist episode row (`status = 'queued'`) in PostgreSQL and append job message to Redis Stream `dharana:ingest`.
 6. Return `{ episode_id, status: "queued", redactions_applied }` (< 250 ms).
