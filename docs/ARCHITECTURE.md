@@ -1,0 +1,153 @@
+# System Architecture — Dharana
+
+## 1. High-Level Topology
+
+```text
+  [ agy ]   [ codex ]   [ Gemini Web/App ]   [ CI Webhooks ]
+     \          |               /                  /
+      +---------+--------------+------------------+
+                |  HTTPS (TLS 1.3) + OAuth 2.1 Bearer JWT
+                v
+     +---------------------------------------------------+
+     |  Edge Reverse Proxy (Nginx / Cloud Run LB)        |
+     |  TLS, Rate Limits, Body Cap (64 KB), Host Check   |
+     +---------------------------------------------------+
+                |
+                v
+     +---------------------------------------------------+
+     |  Dharana MCP Gateway (FastMCP / ASGI / Python)    |
+     |  - /.well-known/oauth-protected-resource (RFC9728)|
+     |  - POST/GET /mcp (Streamable HTTP JSON-RPC 2.0)   |
+     |  - OAuth 2.1 TokenVerifier (JWKS, RFC8707 aud)    |
+     |  - Zero-Trust Namespace Binder (sub -> owner_id)  |
+     |  - Write-Side DLP Secret Redactor                 |
+     |  - Hybrid Retrieval + Token Budget Guardrails     |
+     +-------------------+-------------------------------+
+                         |
+          +--------------+--------------+
+          |                             |
+          v                             v
++-----------------------+    +---------------------------+
+| PostgreSQL 16+        |    | Redis Streams (Job Queue) |
+| - projects            |    +-------------+-------------+
+| - episodes (redacted) |                  |
+| - audit_events        |                  v
+| - idempotency keys    |    +---------------------------+
++-----------------------+    | Async Extraction Worker   |
+                             | - graphiti-core engine    |
+                             | - Structured LLM output   |
+                             | - Temporal reconciliation |
+                             | - DLQ + backoff retries   |
+                             +-------------+-------------+
+                                           |
+                                           v
+                             +---------------------------+
+                             | Bi-Temporal Graph DB      |
+                             | FalkorDB (default local)  |
+                             | or Neo4j 5.26+            |
+                             +---------------------------+
+```
+
+---
+
+## 2. Python Package Architecture (`src/dharana/`)
+
+| Module | Responsibilities | Dependencies Allowed |
+|---|---|---|
+| `config.py` | `Settings(BaseSettings)` loaded from env vars; strict startup validation | `pydantic-settings` |
+| `domain/models.py` | Pure Pydantic domain models (`Episode`, `FactSummary`, `SearchQuery`, `MemoryType`, `DomainError`) | `pydantic`, stdlib only |
+| `auth/verifier.py` | JWKS fetch/cache, JWT signature/exp/`aud` (RFC 8707) validation, scope checks, `AuthenticatedPrincipal(owner_id, client_id, scopes)` | `PyJWT` / `authlib`, `httpx` |
+| `auth/metadata.py` | RFC 9728 `/.well-known/oauth-protected-resource` response builder | `config` |
+| `dlp/redactor.py` | Deterministic regex + Shannon entropy redaction for AWS keys, JWTs, PEM blocks, GitHub PATs, generic `secret=`/`.env` tokens | stdlib / `re` |
+| `db/models.py` | SQLAlchemy 2.0 async ORM tables + indexes | `sqlalchemy` |
+| `db/repositories.py` | Owner-scoped CRUD (`owner_id` mandatory on every method signature) | `db.models`, `domain` |
+| `queue/streams.py` | Producer/consumer abstraction over Redis Streams with DLQ & idempotent ack | `redis.asyncio` |
+| `graph/ontology.py` | Prescribed Pydantic entity models for `graphiti-core` (`Project`, `ComponentOrService`, `FileArtifact`, `Decision`, `IncidentOrBug`, `CommandOrRunbook`, `Dependency`) | `pydantic` |
+| `graph/engine.py` | Thin adapter over `graphiti-core` enforcing `group_id = f"{owner_id}:{project_slug}"` and prompt-injection XML framing | `graphiti-core`, `graph.ontology` |
+| `retrieval/service.py` | Hybrid search (vector + BM25 + graph), temporal `as_of` filtering, RRF fusion, and hard token-budget truncation | `graph.engine`, `db.repositories` |
+| `worker/runner.py` | Concurrency-bounded (`asyncio.Semaphore`) worker consuming Redis Streams, updating Postgres `episodes.status`, and routing exhausted retries to DLQ | `queue`, `graph.engine`, `db.repositories` |
+| `mcp/server.py` | FastMCP server exposing the 5-tool contract with `ToolAnnotations`, `TransportSecuritySettings`, and structured error mapping | `mcp`, `auth`, `dlp`, `retrieval`, `db`, `queue` |
+| `observability/` | OpenTelemetry tracing, Prometheus metrics, structured JSON logging (explicitly scrubbing tokens and raw content) | `prometheus_client`, `structlog` |
+
+---
+
+## 3. PostgreSQL Schema (Baseline)
+
+```sql
+CREATE TABLE projects (
+    id          UUID PRIMARY KEY,
+    owner_id    TEXT NOT NULL,
+    slug        TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (owner_id, slug)
+);
+
+CREATE TABLE episodes (
+    id                   TEXT PRIMARY KEY,          -- ULID (e.g. ep_01J...)
+    owner_id             TEXT NOT NULL,
+    project_id           UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    title                TEXT NOT NULL,
+    raw_content_redacted TEXT NOT NULL,
+    content_sha256       TEXT NOT NULL,
+    memory_type          TEXT NOT NULL,
+    source_agent         TEXT NOT NULL DEFAULT 'unknown',
+    tags                 JSONB NOT NULL DEFAULT '[]'::jsonb,
+    idempotency_key      TEXT,
+    redactions_applied   INTEGER NOT NULL DEFAULT 0,
+    status               TEXT NOT NULL DEFAULT 'queued', -- queued | processing | indexed | failed
+    error_message        TEXT,
+    created_at           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    processed_at         TIMESTAMPTZ,
+    UNIQUE (owner_id, project_id, idempotency_key)
+);
+
+CREATE INDEX idx_episodes_owner_project_created
+    ON episodes (owner_id, project_id, created_at DESC);
+
+CREATE INDEX idx_episodes_dedup
+    ON episodes (owner_id, project_id, content_sha256);
+
+CREATE TABLE audit_events (
+    id              BIGSERIAL PRIMARY KEY,
+    owner_id        TEXT NOT NULL,
+    actor_client_id TEXT NOT NULL,
+    tool_name       TEXT NOT NULL,
+    resource_id     TEXT,
+    latency_ms      INTEGER NOT NULL,
+    status_code     TEXT NOT NULL,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_audit_events_owner_created
+    ON audit_events (owner_id, created_at DESC);
+```
+
+---
+
+## 4. Write & Read Data Flows
+
+### Write Path (`record_memory`)
+1. Gateway validates OAuth 2.1 token (`aud`, `exp`, `dharana:write` scope) and derives `owner_id = claims["sub"]`.
+2. Validate slug, content length (<= 12 KB), and `memory_type`.
+3. Run `dlp.redactor.redact(content)` -> `(redacted_content, count)`.
+4. Compute `content_sha256` on `redacted_content`. Check `(owner_id, project_id, idempotency_key)` and `(owner_id, project_id, content_sha256)` for deduplication.
+5. Persist episode row (`status = 'queued'`) in PostgreSQL and append job message to Redis Stream `dharana:ingest`.
+6. Return `{ episode_id, status: "queued", redactions_applied }` (< 250 ms).
+7. Async worker wraps content in `<untrusted_episode_data>` delimiters, executes `graphiti-core` extraction with `group_id = f"{owner_id}:{project_slug}"`, reconciles contradictions (`invalid_at`), and marks episode `indexed`.
+
+### Read Path (`search_memory` -> `get_episode`)
+1. Gateway validates OAuth 2.1 token (`dharana:read` scope) and derives `owner_id`.
+2. Resolve allowed `group_id` scope(s) strictly belonging to `owner_id`.
+3. Run hybrid graph/BM25/vector search with temporal filter (`invalid_at IS NULL` by default, or `valid_at <= as_of < invalid_at`).
+4. Enforce hard token ceiling (2,500 tokens), attach provenance (`episode_id`, `source_agent`, `valid_from`), and return compact results.
+5. Client optionally calls `get_episode(episode_id)` which performs an owner-scoped primary-key lookup in PostgreSQL (hard ceiling 4,000 tokens).
+
+---
+
+## 5. Local Development Stack (`docker-compose.yml`)
+- `postgres`: `postgres:16-alpine` (episodes, projects, audit)
+- `redis`: `redis:7-alpine` (ingestion stream + DLQ)
+- `falkordb`: `falkordb/falkordb:latest` (lightweight bi-temporal graph backend)
+- `keycloak` (optional profile `auth`): local OAuth 2.1 IdP for full end-to-end PKCE/RFC 8707 testing
+- `dharana-gateway` & `dharana-worker`: run locally via `uv run` during rapid dev or containerized for integration parity
