@@ -25,3 +25,5 @@ Before editing, follow the task branch rules in AGENTS.md. Create a new branch p
    - `uv run mypy src tests`
    - `uv run pytest`
    - `gitleaks detect --source . --redact --no-git`
+
+7. **Before merging into main:** Follow the independent review procedure in AGENTS.md. Spawn the `reviewer` agent on the current main and PR head commits. Resolve blockers, rerun checks and obtain fresh review after changes. Report the verdict and wait for explicit merge approval.

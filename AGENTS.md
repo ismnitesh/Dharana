@@ -70,6 +70,14 @@ docs/                  # Specs, architecture, roadmap, security, ADRs, and task 
 - Keep commits small and focused on a single change. Stage only related files and leave unrelated work untouched.
 - After verification, push the task commits to the same branch on origin with `git push -u origin HEAD`. Confirm the remote tip matches local HEAD. Report the branch and any checks that could not run. Do not merge automatically.
 
+## Independent review before every merge into main
+
+All changes to main go through a pull request, including documentation and hotfixes.
+
+1. After pushing, verify the current remote main and PR head commits. Spawn a separate `reviewer` agent from `.codex/agents/reviewer.toml` with those exact SHAs, the task, PR context and check results. Review the entire diff against main, including any stacked work. The implementer cannot substitute a self-review.
+2. Record the verdict, commit pair, findings and check results in the handoff. If review is unavailable or incomplete, leave the PR pending. Fix blocking issues in focused commits on the task branch, rerun checks and request fresh review.
+3. Require PASS, green required checks and explicit user authorization before merging. Recheck both remote SHAs immediately before merge. If either changed, repeat review and checks on the new comparison. Respect any additional GitHub protections. Never bypass review by pushing directly to main.
+
 ## Approval Boundaries
 - **Run freely:** File edits inside repo, `uv run ruff`, `uv run mypy`, `uv run pytest`, `gitleaks`, local read-only inspections, creating task branches, focused local commits and ordinary pushes to the corresponding task branch on origin.
 - **Ask before executing:** Adding new third-party dependencies, pushing to main or any other destination, force pushes or destructive Git operations, modifying Docker host/production deployment configs, or changing OAuth issuer/audience contracts.
