@@ -44,7 +44,10 @@ def redact(text: str) -> tuple[str, int]:
         value = match["value"].strip("\"'")
         if re.fullmatch(r"\[REDACTED:[A-Z_]+\]", value):
             return match[0]
-        if re.search(rf"(?i)(?:{_CREDENTIAL})$", match["name"]):
+        # Mask the whole wrapper when its value contains another assignment.
+        if _ASSIGNMENT.search(value) or re.search(
+            rf"(?i)(?:{_CREDENTIAL})$", match["name"]
+        ):
             category = "CREDENTIAL"
         elif _high_entropy(value):
             category = "HIGH_ENTROPY"

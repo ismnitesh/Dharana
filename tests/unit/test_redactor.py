@@ -86,3 +86,10 @@ def test_safe_text() -> None:
 )
 def test_credential_remainders(text: str) -> None:
     assert "fake" not in redact(text)[0]
+
+
+def test_nested_assignment() -> None:
+    masked, count = redact('key="TOKEN=fake"')
+    assert "fake" not in masked
+    assert count == 1
+    assert redact(masked) == (masked, 0)
