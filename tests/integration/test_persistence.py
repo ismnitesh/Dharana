@@ -108,6 +108,7 @@ async def test_concurrent_dedup(engine: AsyncEngine) -> None:
 async def test_secret_families_never_reach_sql(engine: AsyncEngine) -> None:
     label = "PRIVATE KEY"
     samples = [
+        'key="TOKEN=FAKE"',
         "AKIA" + "FAKE" * 4,
         "ASIA" + "FAKE" * 4,
         "github_pat_" + "FAKE" * 9,
@@ -137,3 +138,27 @@ async def test_secret_families_never_reach_sql(engine: AsyncEngine) -> None:
         )
         assert result.redactions_applied == len(samples)
     assert statements and all("FAKE" not in sql for sql in statements)
+
+
+async def test_secret_slug_rejected_before_queries(engine: AsyncEngine) -> None:
+    statements: list[str] = []
+    event.listen(
+        engine.sync_engine,
+        "before_cursor_execute",
+        lambda *args: statements.append(str(args[2:4])),
+    )
+    slug = "sk-" + "x" * 24  # gitleaks:allow
+    owner = str(uuid4())
+    async with async_sessionmaker(engine).begin() as session:
+        with pytest.raises(ValueError, match="project"):
+            await record_memory(
+                session,
+                owner_id=owner,
+                project=slug,
+                title="test",
+                content="test",
+                memory_type="command",
+            )
+        with pytest.raises(ValueError, match="project"):
+            await list_episodes(session, owner_id=owner, project=slug)
+    assert not statements

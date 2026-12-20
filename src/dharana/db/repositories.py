@@ -27,6 +27,13 @@ def _digest(value: str) -> str:
     return hashlib.sha256(value.encode()).hexdigest()
 
 
+def _validate_project(owner_id: str, project: str) -> None:
+    if not owner_id or not re.fullmatch("[a-z0-9][a-z0-9-]{0,62}", project):
+        raise ValueError("Invalid owner or project")
+    if redact(project)[1]:
+        raise ValueError("Choose a project slug without credentials")
+
+
 async def record_memory(
     session: AsyncSession,
     *,
@@ -42,8 +49,7 @@ async def record_memory(
 ) -> Receipt:
     """Persist within the caller's transaction. Return to clients only after commit."""
     start = monotonic()
-    if not owner_id or not re.fullmatch("[a-z0-9][a-z0-9-]{0,62}", project):
-        raise ValueError("Invalid owner or project")
+    _validate_project(owner_id, project)
     if memory_type not in {
         "decision",
         "bug_fix",
@@ -143,6 +149,7 @@ async def list_episodes(
     until: datetime | None = None,
     limit: int = 15,
 ) -> list[Episode]:
+    _validate_project(owner_id, project)
     if not 1 <= limit <= 30:
         raise ValueError("Invalid timeline limit")
     query = (
