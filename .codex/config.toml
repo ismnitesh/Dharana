@@ -1,0 +1,9 @@
+# Project-scoped Codex CLI configuration for Dharana.
+# Codex only loads this file once the repo path is marked trusted in ~/.codex/config.toml:
+#   [projects."/absolute/path/to/dharana"]
+#   trust_level = "trusted"
+
+model_reasoning_effort = "medium"
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+project_doc_max_bytes = 65536
