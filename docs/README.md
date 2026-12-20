@@ -19,3 +19,4 @@ All product specifications, architecture designs, security invariants, decision 
 - [ADR-0001: Wrap `graphiti-core` Behind a Custom Authenticated MCP Gateway](./adr/0001-wrap-graphiti-core-behind-oauth-gateway.md)
 - [ADR-0002: Async Write-Side Extraction with Synchronous Durability and DLP Redaction](./adr/0002-async-ingestion-and-dlp-pipeline.md)
 - [ADR-0003: OAuth 2.1 Resource Server with CIMD Primary and DCR/Manual Fallback](./adr/0003-oauth21-resource-server-and-client-registration.md)
+- [ADR-0004 — Python project tooling and startup validation](./adr/0004-bootstrap-tooling.md)
