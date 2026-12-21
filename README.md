@@ -131,3 +131,8 @@ above and set `DHARANA_TEST_FALKORDB_URL` to a disposable FalkorDB instance.
 Run `uv run pytest`. The suite uses synthetic model responses without an API
 key and writes test graphs and stream entries. Missing test services skip
 their respective integration tests.
+
+## Website
+
+The [static website](website/README.md) has a separate npm build. Its playground
+uses synthetic data and its documentation search runs entirely in the browser.

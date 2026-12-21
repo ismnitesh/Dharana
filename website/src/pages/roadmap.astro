@@ -1,0 +1,16 @@
+---
+import Layout from '../Layout.astro';
+const milestones=[
+ ['1.1','Project foundations','Set up typed settings, local services and CI.','Run formatting, lint, types and unit tests from a clean installation.'],
+ ['1.2','Persistence and redaction','Store redacted episodes with deduplication and owner-scoped reads.','Verify isolation across users and masking before persistence.'],
+ ['1.3','Authenticated gateway','Expose three tools with resource discovery and permission checks.','Check token rejection and end-to-end recording through MCP Inspector.'],
+ ['2.1','Graph ingestion','Extract entities asynchronously with retries and a dead letter stream.','Preserve earlier facts when a later entry contradicts them.'],
+ ['2.2','Hybrid retrieval','Combine vector, keyword and graph results. Add historical search and fact invalidation.','Targets include p95 under 400 ms and Recall@5 above 85% across 50+ episodes. Measurements are pending.'],
+ ['3.1','Deployment and observability','Configure a hosted gateway, identity provider, logs and metrics.','Verify discovery and authenticated tool calls over HTTPS.'],
+ ['3.2','Client onboarding','Test Codex, agy and Gemini with the same memory service.','Record from a terminal and recall on the web without copying text.'],
+ ['4','Ecosystem expansion','Explore repository events, regression evaluation and shared workspaces.','Define access rules and evaluation coverage before expanding sharing.'],
+];
+---
+<Layout title="Roadmap"><div class="wrap page narrow"><small>Development roadmap</small><h1>What’s shipping</h1><p>Four milestones built. Next up is finding the right facts across time.</p>
+{milestones.map(([id,title,goal,check],i)=><details open={i===4}><summary>{id} · {title} <span class="status">{i<4?'Built':i===4?'Next':'Planned'}</span></summary><p>{goal}</p><strong>Verification goal</strong><p>{check}</p></details>)}
+</div></Layout>

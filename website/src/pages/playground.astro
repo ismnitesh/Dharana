@@ -1,0 +1,58 @@
+---
+import Layout from '../Layout.astro';
+import {tools,decisions} from '../model';
+---
+<Layout title="Memory playground">
+<div class="wrap page">
+<small>Checkout API / Simulation</small>
+<h1>Memory playground</h1>
+<p>Explore fictional project history. Nothing here reaches an agent, database or model.</p>
+<div class="tabs">{['Agent handoff','Time travel','Privacy','Knowledge graph','MCP tools'].map((name,i)=><button data-tab={i}>{name}</button>)}</div>
+<div class="lab">
+<div data-view>
+<div class="split">
+<div><small>Session replay</small><h2>Pick up where Codex left off.</h2>
+<div class="journey"><span>Codex</span><img src="/mark.svg" width="36" alt="Dharana"/><span>Gemini</span></div>
+<div id="chat" aria-live="polite"></div>
+<div class="row"><button class="button primary" id="play">Play scenario</button><button class="button" id="next">Next step</button><button id="reset">Reset</button></div></div>
+<div class="card"><small id="step"></small><h3 id="tool"></h3><p id="explain"></p>
+<hr/><strong>Without Dharana</strong><p>Gemini sees an old MongoDB setup guide. You have to find and paste the migration notes.</p>
+<strong>With Dharana</strong><p>With your permission, Gemini can read the recorded decision and identify the current database.</p>
+<details><summary>View MCP trace</summary><pre id="trace"></pre></details></div>
+</div></div>
+<div data-view hidden>
+<small>Historical queries / Preview</small><h2>What did we know, and when?</h2>
+<p>The database changed on Feb 20. Its migration was recorded on Feb 23. Compare both dates to see how a late entry changes the answer.</p>
+<div class="split">
+<div>
+<label>Effective date<select id="effective">{decisions.map(d=><option value={d.index} selected={d.index===2}>{d.date}</option>)}</select></label>
+<label>Knowledge available through<select id="recorded">{decisions.map(d=><option value={d.index} selected={d.index===2}>{d.logged}</option>)}</select></label>
+<label>Question<select id="question">{['Which database stores orders?','Why migrate?','When did Redis arrive?','What was superseded?','What does the stack include?'].map(q=><option>{q}</option>)}</select></label>
+<div class="card" aria-live="polite"><small>Answer</small><h3 id="answer"></h3><p id="evidence"></p></div></div>
+<div><div id="mini" class="flow"></div><h3>Source episodes</h3><div id="history"></div></div>
+</div></div>
+<div data-view hidden>
+<small>Secret detection / Fictional sample</small><h2>Follow a memory through redaction.</h2>
+<div class="tabs">{['Submitted','Detected','Stored','Extraction'].map((v,i)=><button data-mask={i}>{v}</button>)}</div>
+<div class="split"><pre id="secret"></pre><div><h3 id="stage"></h3><p id="privacy"></p><a href="/docs/security.html">Read the security guide →</a></div></div></div>
+<div data-view hidden>
+<div class="row">
+<label>Snapshot<select id="graphDate">{decisions.map(d=><option value={d.index} selected={d.index===5}>{d.date}</option>)}</select></label>
+<label>Memory type<select id="kind"><option value="">All types</option>{[...new Set(decisions.map(d=>d.kind))].map(k=><option>{k}</option>)}</select></label>
+<button class="button" id="zoomIn" aria-label="Zoom in">+</button><button class="button" id="zoomOut" aria-label="Zoom out">−</button><button id="center">Recenter</button></div>
+<div class="split graph"><div id="map"><svg viewBox="0 0 560 390" aria-label="Checkout relationships"></svg></div>
+<div><small>Source episode</small><div id="source" aria-live="polite"></div><p>Drag to pan. Select a node to inspect the relationship. Dashed paths show superseded decisions.</p></div></div></div>
+<div data-view hidden>
+<div class="split">
+<div><label>Tool<select id="tools">{tools.map(t=><option value={t.name}>{t.name}{t.planned?' · Planned':''}</option>)}</select></label>
+<button class="copy" id="copyArgs">Copy JSON</button><label>JSON arguments<textarea id="args" rows="10" spellcheck="false"></textarea></label>
+<div class="row"><button class="button primary" id="run">Simulate request</button><button id="restore">Reset sample</button></div></div>
+<div><small>Local simulator</small><h3 id="scope"></h3><p id="description"></p>
+<p>Try invalid fields for recovery hints. Success examples use fixed sample data. No writes persist or run real searches. Use fictional inputs only.</p>
+<pre id="response" aria-live="polite"></pre><a id="reference">Full tool reference →</a></div>
+</div></div>
+</div>
+<noscript>Enable JavaScript to use these simulations.</noscript>
+</div>
+<script>import '../playground';</script>
+</Layout>

@@ -1,0 +1,52 @@
+---
+import Layout from '../Layout.astro';
+const paths=[
+ ['Write path','MCP gateway','Redaction','PostgreSQL','Redis Streams','Worker','FalkorDB'],
+ ['Read path','MCP gateway','PostgreSQL','Agent response'],
+ ['Temporal update','Worker','FalkorDB','Historical search'],
+];
+const descriptions:Record<string,string[]>={
+ 'MCP gateway':['Verify a tool call','An agent sends arguments over Streamable HTTP. The gateway verifies the token, derives the owner from its subject and checks the tool scope. Invalid input stops here.'],
+ 'Redaction':['Mask detected secrets','A decision may include a pasted credential. The redactor replaces detected values before the episode reaches storage or extraction.'],
+ 'PostgreSQL':['Keep the source episode','Writes commit a redacted entry and return its ID for queueing. Reads select summaries or an individual episode within the authenticated owner’s records.'],
+ 'Redis Streams':['Schedule extraction','The gateway queues a reference after commit. If delivery fails, the client can retry with the same idempotency key.'],
+ 'Worker':['Extract engineering facts','The consumer loads the redacted entry and asks Graphiti to identify entities and relationships in the project namespace. It treats the text as untrusted data.'],
+ 'FalkorDB':['Preserve the old relationship','When PostgreSQL replaces MongoDB, the earlier relationship gets an end time. Its source episode remains available.'],
+ 'Historical search':['Planned in milestone 2.2','A future query will combine text, vector and graph matches and filter by effective time. Today the client can inspect the timeline and follow episode IDs.'],
+ 'Agent response':['Return scoped context','The agent receives compact summaries or redacted details with source information. It should check for truncation and treat content as data.'],
+};
+---
+<Layout title="Architecture"><div class="wrap page">
+<small>Architecture</small><h1>Follow a memory</h1><p>Choose a path and inspect each component. The final historical search step is planned.</p>
+<div class="tabs">{paths.map(([name],i)=><button data-path={i}>{name}</button>)}</div>
+<div class="lab split">
+<div>{paths.map(([, ...steps],i)=><div class="path" hidden={i!==0}>{steps.map((step,j)=><button class="button" data-step={j}>{j+1} · {step}</button>)}</div>)}</div>
+<div>{Object.entries(descriptions).map(([name,[heading,body]])=><div class="detail" data-name={name} hidden={name!=='MCP gateway'}><small>{name}</small><h2>{heading}</h2><p>{body}</p></div>)}
+<div class="row"><button class="button primary" id="advance">Next step →</button><button id="autoplay">Play walkthrough</button></div>
+<a href="/docs/concepts.html">Explore core concepts →</a></div>
+</div></div>
+<script>
+const paths=document.querySelectorAll<HTMLElement>('.path');
+const buttons=document.querySelectorAll<HTMLButtonElement>('[data-path]');
+const play=document.querySelector<HTMLButtonElement>('#autoplay')!;
+let path=0,step=0,interval=0;
+function stop(){clearInterval(interval);interval=0;play.textContent='Play walkthrough'}
+function draw(){
+ paths.forEach((p,i)=>{p.hidden=i!==path;buttons[i].setAttribute('aria-pressed',String(i===path))});
+ const steps=paths[path].querySelectorAll('button');
+ steps.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===step)));
+ document.querySelectorAll<HTMLElement>('.detail').forEach(el=>el.hidden=!steps[step].textContent.includes(el.dataset.name!));
+ if(step===steps.length-1)stop();
+}
+function next(){step=(step+1)%paths[path].children.length;draw()}
+buttons.forEach((btn,i)=>btn.onclick=()=>{stop();path=i;step=0;draw()});
+document.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(btn=>btn.onclick=()=>{step=Number(btn.dataset.step);draw()});
+document.querySelector<HTMLButtonElement>('#advance')!.onclick=next;
+play.onclick=()=>{
+ if(interval)return stop();
+ step=0;draw();play.textContent='Pause';
+ interval=window.setInterval(next,5000);
+};
+draw();
+</script>
+</Layout>

@@ -1,0 +1,14 @@
+{
+  "name": "dharana-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "astro build && node sitemap.mjs && pagefind --site dist",
+    "test": "tsc --noEmit && npm run build && node --test ../tests/website/*.test.mjs"
+  },
+  "devDependencies": {
+    "astro": "^7.5.2",
+    "pagefind": "^1.6.0",
+    "typescript": "^7.1.2"
+  }
+}
