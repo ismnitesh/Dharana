@@ -62,3 +62,25 @@ test('search has no implicit dialog close on Enter',()=>{
   const page=readFileSync(new URL('docs/start.html',root),'utf8');
   assert.doesNotMatch(page,/<form method="dialog"[^>]*>\s*<input[^>]*type="search"/);
 });
+
+test('all five guides match the local gateway and the roadmap distinguishes rollout',()=>{
+  assert.equal(tools.length,5);
+  for(const tool of tools){
+    const page=readFileSync(new URL('docs/'+tool.name+'.html',root),'utf8');
+    assert.ok(page.includes('Implemented · dharana:'+tool.scope),tool.name);
+    assert.doesNotMatch(page,/Proposed contract|Until this ships/);
+  }
+  const roadmap=readFileSync(new URL('roadmap.html',root),'utf8');
+  assert.match(roadmap,/3\.1\.1/);
+  assert.match(roadmap,/Verified locally/);
+});
+
+test('retrieval examples enforce distinct search limits and valid corrections',()=>{
+  const search=tools.find(t=>t.name==='search_memory');
+  const retire=tools.find(t=>t.name==='invalidate_fact');
+  assert.match(search.response.results[0].fact_id,/^checkout-api\/[0-9a-f-]{36}$/);
+  for (const [tool,change] of [[search,{query:' '}],[search,{limit:16}],[retire,{reason:' '}],[retire,{fact_id:'demo-1'}],[retire,{invalid_at:'2999-01-01T00:00:00Z'}]]){
+    assert.equal(simulate(tool,{...tool.args,...change}).error_code,'INVALID_ARGUMENT');
+  }
+  assert.ok(!simulate(search,{...search.args,limit:15}).error_code);
+});
