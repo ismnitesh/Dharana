@@ -23,3 +23,4 @@ All product specifications, architecture designs, security invariants, decision 
 - [ADR-0005 — Tenant-scoped PostgreSQL writes and secret masking](./adr/0005-postgres-dlp.md)
 - [ADR-0006 — Authenticated stateless MCP gateway and Redis delivery](adr/0006-mcp-gateway.md)
 - [ADR-0007 — Graphiti ingestion, namespace encoding and worker recovery](adr/0007-graph-worker.md)
+- [ADR-0009 — Scoped hybrid retrieval and audited fact invalidation](adr/0009-hybrid-retrieval.md)
