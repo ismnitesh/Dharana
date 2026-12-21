@@ -22,3 +22,4 @@ All product specifications, architecture designs, security invariants, decision 
 - [ADR-0004 — Python project tooling and startup validation](./adr/0004-bootstrap-tooling.md)
 - [ADR-0005 — Tenant-scoped PostgreSQL writes and secret masking](./adr/0005-postgres-dlp.md)
 - [ADR-0006 — Authenticated stateless MCP gateway and Redis delivery](adr/0006-mcp-gateway.md)
+- [ADR-0007 — Graphiti ingestion, namespace encoding and worker recovery](adr/0007-graph-worker.md)
