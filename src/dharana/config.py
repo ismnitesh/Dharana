@@ -38,3 +38,9 @@ class GatewaySettings(Settings):
         ):
             raise ValueError("Expected an absolute HTTPS URL without credentials")
         return value
+
+
+class WorkerSettings(Settings):
+    """Bound independent project ingestions in each worker process."""
+
+    semaphore_limit: int = Field(default=4, ge=1, le=32)

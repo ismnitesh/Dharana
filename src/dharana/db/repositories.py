@@ -8,7 +8,7 @@ from time import monotonic
 from typing import Literal
 from uuid import uuid4
 
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -185,3 +185,52 @@ async def project_slug(
             )
         )
     ).one()
+
+
+async def claim_episode(
+    session: AsyncSession, *, owner_id: str, episode_id: str
+) -> None:
+    """Mark queued episodes processing before extraction."""
+    await session.execute(
+        update(Episode)
+        .where(
+            Episode.owner_id == owner_id,
+            Episode.id == episode_id,
+            Episode.status == "queued",
+        )
+        .values(status="processing")
+    )
+
+
+async def lock_project(
+    session: AsyncSession, *, owner_id: str, episode_id: str
+) -> str | None:
+    """Serialize graph changes per project while allowing FK checks on new writes."""
+    return await session.scalar(
+        select(Project.slug)
+        .join(Episode)
+        .where(
+            Project.owner_id == owner_id,
+            Episode.owner_id == owner_id,
+            Episode.id == episode_id,
+        )
+        .with_for_update(of=Project, key_share=True)
+    )
+
+
+async def finish_episode(
+    session: AsyncSession, *, owner_id: str, episode_id: str, failed: bool
+) -> None:
+    await session.execute(
+        update(Episode)
+        .where(
+            Episode.owner_id == owner_id,
+            Episode.id == episode_id,
+            Episode.status == "processing",
+        )
+        .values(
+            status="failed" if failed else "indexed",
+            processed_at=func.now(),
+            error_message="extraction_failed" if failed else None,
+        )
+    )
