@@ -22,7 +22,7 @@ Engineering context gets trapped across terminal agents (`agy`, `codex`, Claude 
 
 ## Status
 
-**Phase 1** provides a local authenticated MCP gateway, PostgreSQL storage and Redis enqueue.
+**Phase 2** includes a local authenticated MCP gateway, durable redacted episodes and an async Graphiti worker.
 
 ## Working on Dharana
 
@@ -71,7 +71,7 @@ Check `http://127.0.0.1:8000/readyz`. Connect MCP Inspector using Streamable HTT
 at `http://127.0.0.1:8000/mcp`. Supply a bearer access token through the
 authorization header with audience `https://dharana.niteshagrawal.net/mcp`.
 Use `dharana:write` for record_memory and `dharana:read` for get_episode and
-get_project_timeline. The worker, search and invalidation follow in Phase 2.
+get_project_timeline. Search and invalidation follow in Milestone 2.2.
 
 Gateway integration tests use ephemeral signing keys and a mock JWKS endpoint.
 Set `DHARANA_TEST_REDIS_URL` to a separate disposable Redis 7 instance alongside
@@ -93,3 +93,27 @@ uv run pytest
 
 Without the test URL, PostgreSQL tests skip. CI provisions PostgreSQL 16,
 checks migration reversibility on an empty database and runs the full suite.
+
+## Run the extraction worker
+
+Use PostgreSQL, Redis 7 and a dedicated FalkorDB instance on a trusted local
+network. Start the Compose services and apply migrations first. Configure
+`DHARANA_FALKORDB_URL` using the local redis:// endpoint from .env.example.
+Set `DHARANA_SEMAPHORE_LIMIT` to 1–32 if needed (default 4). Budget one PostgreSQL connection per concurrent job per worker process.
+
+The worker uses Graphiti's default OpenAI clients. Starting it with pending
+jobs sends redacted memory data to the provider and can incur charges.
+Provide `OPENAI_API_KEY` securely in the worker environment only.
+
+```sh
+PYTHONPATH=src uv run --env-file .env python -m dharana.worker.runner
+```
+
+Inspect episode status through get_episode. Failed jobs appear in
+`dharana:ingest:dlq`. Restart the worker after infrastructure outages.
+
+For offline model tests, use the disposable PostgreSQL and Redis test URLs
+above and set `DHARANA_TEST_FALKORDB_URL` to a disposable FalkorDB instance.
+Run `uv run pytest`. The suite uses synthetic model responses without an API
+key and writes test graphs and stream entries. Missing test services skip
+their respective integration tests.

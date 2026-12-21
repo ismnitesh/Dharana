@@ -8,6 +8,13 @@ jobs:
   python:
     runs-on: ubuntu-latest
     services:
+      falkordb:
+        image: falkordb/falkordb:latest
+        ports:
+          - 6380:6379
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 3s
+          --health-timeout 5s --health-retries 15
       redis:
         image: redis:7-alpine
         ports:
@@ -36,8 +43,9 @@ jobs:
       - run: uv run --locked ruff format --check .
       - run: uv run --locked ruff check .
       - run: uv run --locked mypy src tests
-      - name: Verify migrations and run unit and PostgreSQL tests
+      - name: Verify migrations and run all unit and integration tests
         env:
+          DHARANA_TEST_FALKORDB_URL: redis://127.0.0.1:6380
           DHARANA_TEST_REDIS_URL: redis://127.0.0.1:6379
           DHARANA_POSTGRES_URL: postgresql+asyncpg://postgres:local-fixture-only@localhost:5432/dharana_test  # gitleaks:allow
         run: |

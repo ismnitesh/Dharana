@@ -63,7 +63,7 @@
 | `db/repositories.py` | Owner-scoped CRUD (`owner_id` mandatory on every method signature) | `db.models`, `domain` |
 | `queue/streams.py` | Producer/consumer abstraction over Redis Streams with DLQ & idempotent ack | `redis.asyncio` |
 | `graph/ontology.py` | Prescribed Pydantic entity models for `graphiti-core` (`Project`, `ComponentOrService`, `FileArtifact`, `Decision`, `IncidentOrBug`, `CommandOrRunbook`, `Dependency`) | `pydantic` |
-| `graph/engine.py` | Thin adapter over `graphiti-core` enforcing `group_id = f"{owner_id}:{project_slug}"` and prompt-injection XML framing | `graphiti-core`, `graph.ontology` |
+| `graph/engine.py` | Thin adapter over `graphiti-core` enforcing `group_id = sha256(utf8(owner_id + ":" + project_slug)).hexdigest()` and prompt-injection XML framing | `graphiti-core`, `graph.ontology` |
 | `retrieval/service.py` | Hybrid search (vector + BM25 + graph), temporal `as_of` filtering, RRF fusion, and hard token-budget truncation | `graph.engine`, `db.repositories` |
 | `worker/runner.py` | Concurrency-bounded (`asyncio.Semaphore`) worker consuming Redis Streams, updating Postgres `episodes.status`, and routing exhausted retries to DLQ | `queue`, `graph.engine`, `db.repositories` |
 | `mcp/server.py` | FastMCP server exposing the 5-tool contract with `ToolAnnotations`, `TransportSecuritySettings`, and structured error mapping | `mcp`, `auth`, `dlp`, `retrieval`, `db`, `queue` |
@@ -136,7 +136,7 @@ CREATE INDEX idx_audit_events_owner_created
 4. Compute `content_sha256` on `redacted_content`. Check `(owner_id, project_id, idempotency_key)` and `(owner_id, project_id, content_sha256)` for deduplication.
 5. Persist episode row (`status = 'queued'`) in PostgreSQL and append job message to Redis Stream `dharana:ingest`.
 6. Return `{ episode_id, status: "queued", redactions_applied }` (< 250 ms).
-7. Async worker wraps content in `<untrusted_episode_data>` delimiters, executes `graphiti-core` extraction with `group_id = f"{owner_id}:{project_slug}"`, reconciles contradictions (`invalid_at`), and marks episode `indexed`.
+7. Async worker wraps content in `<untrusted_episode_data>` delimiters, executes `graphiti-core` extraction with `group_id = sha256(utf8(owner_id + ":" + project_slug)).hexdigest()`, reconciles contradictions (`invalid_at`), and marks episode `indexed`.
 
 ### Read Path (`search_memory` -> `get_episode`)
 1. Gateway validates OAuth 2.1 token (`dharana:read` scope) and derives `owner_id`.
@@ -190,3 +190,17 @@ tool dispatch. See [ADR-0006](adr/0006-mcp-gateway.md).
 - `get_project_timeline` returns an episodes array ordered newest first.
   Owner, slug, inclusive time bounds and optional types apply before LIMIT.
 - Search and invalidation are deferred to milestone 2.2.
+
+## Milestone 2.1 extraction
+
+The worker reads `dharana:ingest` as a member of `dharana:workers`. It claims
+idle deliveries after five minutes and uses the stored episode and its
+owner-scoped project to build graph input. Unknown or mismatched references
+are acknowledged without extraction. Each worker polls at most its configured
+concurrency per batch. Project row locks serialize work for a single project.
+
+Each attempt has a 60-second timeout. Failures retry after one and two seconds.
+On the third failure the worker commits a generic error, then records only
+message ID, subject, episode ID and reason in `dharana:ingest:dlq` before ACK.
+Infrastructure failures leave unacknowledged jobs reclaimable after restart.
+Use the same [group mapping](adr/0007-graph-worker.md) for every future read.

@@ -31,9 +31,9 @@ Codex and human contributors should implement milestones sequentially. Each mile
 ## Phase 2: Bi-Temporal Brain & Hybrid Retrieval (Weeks 3–4)
 
 ### Milestone 2.1 — Async Worker & `graphiti-core` Engine
-- [ ] Define prescribed engineering ontology in `src/dharana/graph/ontology.py`
-- [ ] Wrap `graphiti-core` in `src/dharana/graph/engine.py` with strict `group_id = f"{owner_id}:{project}"` binding and `<untrusted_episode_data>` prompt-injection framing
-- [ ] Implement Redis Streams worker (`src/dharana/worker/runner.py`) with `SEMAPHORE_LIMIT`, retry backoff, status transitions (`queued -> processing -> indexed | failed`), and DLQ
+- [x] Define prescribed engineering ontology in `src/dharana/graph/ontology.py`
+- [x] Wrap `graphiti-core` in `src/dharana/graph/engine.py` with strict `owner_id:project` binding via [ADR-0007](adr/0007-graph-worker.md) and `<untrusted_episode_data>` prompt-injection framing
+- [x] Implement Redis Streams worker (`src/dharana/worker/runner.py`) with `SEMAPHORE_LIMIT`, retry backoff, status transitions (`queued -> processing -> indexed | failed`), and DLQ
 - **Exit Criteria:** Submitting two contradictory episodes invalidates the older graph edge (`invalid_at` populated) without deleting historical provenance.
 
 ### Milestone 2.2 — Hybrid Retrieval, Temporal Queries & Invalidation
