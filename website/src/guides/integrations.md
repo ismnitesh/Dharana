@@ -7,7 +7,7 @@ Use the same project slug and authenticated user when moving between tools. This
 
 ## Local verification
 
-Start with [MCP Inspector](/docs/first.html) and the loopback gateway. Verify the three available tools before troubleshooting an agent. A successful health probe alone does not establish permission.
+Start with [MCP Inspector](/docs/first.html) and the loopback gateway. Verify all five tools before troubleshooting an agent. A successful health probe alone does not establish permission.
 
 ## Terminal clients
 

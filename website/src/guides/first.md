@@ -13,7 +13,7 @@ Start the MCP Inspector from the project directory.
 npx @modelcontextprotocol/inspector
 ```
 
-Select Streamable HTTP and enter `http://127.0.0.1:8000/mcp`. Supply your development bearer token in the authorization header. Use the [expected audience](/docs/auth.html) and both read and write scopes. Connect and list the tools. Expect record_memory, get_project_timeline and get_episode.
+Select Streamable HTTP and enter `http://127.0.0.1:8000/mcp`. Supply your development bearer token in the authorization header. Use the [expected audience](/docs/auth.html) and both read and write scopes. Connect and list the tools. Expect `record_memory`, `get_project_timeline`, `get_episode`, `search_memory` and `invalidate_fact`.
 
 ## Write a decision
 
@@ -41,6 +41,16 @@ Select `get_project_timeline` and send the following filter.
 ```
 
 Look for the ID you saved. Pass it as the only field, `episode_id`, to `get_episode`. Compare title, redacted content and status. You can read the entry before the worker processes it.
+
+## Search after indexing
+
+Once the worker marks the episode indexed, try [search_memory](/docs/search_memory.html).
+
+```json
+{"query":"Where do orders live?","project":"checkout-api","limit":5}
+```
+
+Use the returned `episode_id` to check a source. If a fact needs correcting, pass its `fact_id` and a reason to [invalidate_fact](/docs/invalidate_fact.html). A historical search before the cutoff can still return the fact.
 
 ## Continue in another session
 

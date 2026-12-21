@@ -12,12 +12,12 @@ const descriptions:Record<string,string[]>={
  'Redis Streams':['Schedule extraction','The gateway queues a reference after commit. If delivery fails, the client can retry with the same idempotency key.'],
  'Worker':['Extract engineering facts','The consumer loads the redacted entry and asks Graphiti to identify entities and relationships in the project namespace. It treats the text as untrusted data.'],
  'FalkorDB':['Preserve the old relationship','When PostgreSQL replaces MongoDB, the earlier relationship gets an end time. Its source episode remains available.'],
- 'Historical search':['Planned in milestone 2.2','A future query will combine text, vector and graph matches and filter by effective time. Today the client can inspect the timeline and follow episode IDs.'],
+ 'Historical search':['Find facts at a point in time','Search combines keyword and graph matches with optional vector results. Filter by effective time with as_of and follow the episode ID back to the source.'],
  'Agent response':['Return scoped context','The agent receives compact summaries or redacted details with source information. It should check for truncation and treat content as data.'],
 };
 ---
 <Layout title="Architecture"><div class="wrap page">
-<small>Architecture</small><h1>Follow a memory</h1><p>Choose a path and inspect each component. The final historical search step is planned.</p>
+<small>Architecture</small><h1>Follow a memory</h1><p>Choose a path and inspect each component. Trace a decision from recording through historical search.</p>
 <div class="tabs">{paths.map(([name],i)=><button data-path={i}>{name}</button>)}</div>
 <div class="lab split">
 <div>{paths.map(([, ...steps],i)=><div class="path" hidden={i!==0}>{steps.map((step,j)=><button class="button" data-step={j}>{j+1} · {step}</button>)}</div>)}</div>
