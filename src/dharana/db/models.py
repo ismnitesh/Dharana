@@ -83,7 +83,16 @@ class AuditEvent(Base):
     resource_id: Mapped[str | None]
     latency_ms: Mapped[int]
     status_code: Mapped[str]
+    reason_redacted: Mapped[str | None]
+    invalid_at: Mapped[datetime | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     __table_args__ = (
+        Index(
+            "uq_manual_fact",
+            "owner_id",
+            "resource_id",
+            unique=True,
+            postgresql_where=text("tool_name = 'invalidate_fact'"),
+        ),
         Index("idx_audit_events_owner_created", "owner_id", created_at.desc()),
     )

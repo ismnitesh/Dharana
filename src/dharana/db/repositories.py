@@ -234,3 +234,73 @@ async def finish_episode(
             error_message="extraction_failed" if failed else None,
         )
     )
+
+
+async def indexed_projects(
+    session: AsyncSession, *, owner_id: str, project: str | None
+) -> list[str]:
+    stmt = (
+        select(Project.slug)
+        .join(Episode)
+        .where(
+            Project.owner_id == owner_id,
+            Episode.owner_id == owner_id,
+            Episode.status == "indexed",
+        )
+        .distinct()
+    )
+    if project is not None:
+        _validate_project(owner_id, project)
+        stmt = stmt.where(Project.slug == project)
+    return list(await session.scalars(stmt))
+
+
+async def sources(
+    session: AsyncSession,
+    *,
+    owner_id: str,
+    project: str,
+    ids: set[str],
+    kinds: list[str] | None = None,
+) -> dict[str, Episode]:
+    stmt = (
+        select(Episode)
+        .join(Project)
+        .where(
+            Episode.owner_id == owner_id,
+            Project.owner_id == owner_id,
+            Project.slug == project,
+            Episode.id.in_(ids),
+            Episode.status == "indexed",
+        )
+    )
+    if kinds is not None:
+        stmt = stmt.where(Episode.memory_type.in_(kinds))
+    return {row.id: row for row in await session.scalars(stmt)}
+
+
+async def cutoffs(
+    session: AsyncSession, *, owner_id: str, facts: list[str]
+) -> dict[str, datetime]:
+    rows = await session.execute(
+        select(AuditEvent.resource_id, AuditEvent.invalid_at).where(
+            AuditEvent.owner_id == owner_id,
+            AuditEvent.tool_name == "invalidate_fact",
+            AuditEvent.resource_id.in_(facts),
+        )
+    )
+    return {key: end for key, end in rows if key and end}
+
+
+async def lock_owned_project(
+    session: AsyncSession, *, owner_id: str, project: str
+) -> bool:
+    _validate_project(owner_id, project)
+    return (
+        await session.scalar(
+            select(Project.id)
+            .where(Project.owner_id == owner_id, Project.slug == project)
+            .with_for_update(key_share=True)
+        )
+        is not None
+    )
