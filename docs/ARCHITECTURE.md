@@ -169,3 +169,24 @@ Environment variables take precedence. Use the example file as a template.
 Compose binds published ports to loopback. The local PostgreSQL URL expands
 `POSTGRES_PASSWORD` from the same file. Never log settings dumps or raw
 validation errors. See [ADR-0004](adr/0004-bootstrap-tooling.md).
+
+## Milestone 1.3 gateway
+
+The ASGI factory in `src/dharana/app.py` owns the HTTP client, Redis client,
+SQLAlchemy pool and FastMCP session manager lifespan. The transport is
+stateless. Host, Origin, a 64 KiB body cap and bearer authorization precede
+tool dispatch. See [ADR-0006](adr/0006-mcp-gateway.md).
+
+- Public GET routes serve liveness at `/healthz`, database and Redis readiness
+  at `/readyz` and OAuth resource discovery at both
+  `/.well-known/oauth-protected-resource` and its `/mcp` suffix.
+- `record_memory` commits before publishing to `dharana:ingest`. Redis stores
+  the returned stream ID by episode ID in `dharana:published`. Retry the same
+  request on UNAVAILABLE to recover an interrupted publish. Retain the hash
+  with the stream. It grows by one field per distinct episode.
+- `get_episode` estimates four UTF-8 bytes per token across the serialized
+  MCP result, including its text and structured copies. It truncates content
+  at a Unicode boundary and omits oversized optional metadata if necessary.
+- `get_project_timeline` returns an episodes array ordered newest first.
+  Owner, slug, inclusive time bounds and optional types apply before LIMIT.
+- Search and invalidation are deferred to milestone 2.2.

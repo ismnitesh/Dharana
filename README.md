@@ -22,12 +22,12 @@ Engineering context gets trapped across terminal agents (`agy`, `codex`, Claude 
 
 ## Status
 
-🚧 **Phase 1 — In Development** (Secure MCP Core & OAuth 2.1 Gateway)
+**Phase 1** provides a local authenticated MCP gateway, PostgreSQL storage and Redis enqueue.
 
 ## Working on Dharana
 
 Start with the [documentation index](docs/README.md) and [engineering rules](AGENTS.md).
-The first implementation task is Milestone 1.1 in the [roadmap](docs/ROADMAP.md).
+Track implementation progress in the [roadmap](docs/ROADMAP.md).
 
 | Repository skill | When to use it |
 |---|---|
@@ -56,8 +56,26 @@ the password placeholder with a URL-safe local password. Keep the file private.
 Run `docker compose up -d` and use `docker compose down` to stop the services.
 The standalone `docker-compose` command works too. Named volumes retain data.
 
-This milestone provides settings and development infrastructure. The MCP
-gateway and ingestion worker are scheduled in the [roadmap](docs/ROADMAP.md).
+### Run the gateway locally
+
+Start PostgreSQL and Redis. In the private `.env` file set `DHARANA_ISSUER`
+and `DHARANA_JWKS_URL` to the real HTTPS identity provider values. Placeholder
+URLs cannot verify tokens. Apply migrations, then serve on loopback.
+
+```sh
+uv run --env-file .env alembic upgrade head
+uv run --env-file .env uvicorn dharana.app:create_app --factory --app-dir src --host 127.0.0.1 --port 8000
+```
+
+Check `http://127.0.0.1:8000/readyz`. Connect MCP Inspector using Streamable HTTP
+at `http://127.0.0.1:8000/mcp`. Supply a bearer access token through the
+authorization header with audience `https://dharana.niteshagrawal.net/mcp`.
+Use `dharana:write` for record_memory and `dharana:read` for get_episode and
+get_project_timeline. The worker, search and invalidation follow in Phase 2.
+
+Gateway integration tests use ephemeral signing keys and a mock JWKS endpoint.
+Set `DHARANA_TEST_REDIS_URL` to a separate disposable Redis 7 instance alongside
+the PostgreSQL test URL below. They write synthetic entries to both stores.
 
 ## Migrations and PostgreSQL tests
 

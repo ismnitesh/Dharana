@@ -20,10 +20,10 @@ Codex and human contributors should implement milestones sequentially. Each mile
 - **Exit Criteria:** Unit + Postgres integration tests verify tenant A cannot read tenant B's episodes and secrets are masked before DB write.
 
 ### Milestone 1.3 — OAuth 2.1 Resource Server & FastMCP Gateway
-- [ ] Implement `src/dharana/auth/verifier.py` (JWKS cache, `exp`, `iss`, RFC 8707 `aud`, scope enforcement)
-- [ ] Expose `/.well-known/oauth-protected-resource` (RFC 9728) and `/healthz` + `/readyz`
-- [ ] Build FastMCP Streamable HTTP gateway (`/mcp`) with `TransportSecuritySettings`, `ToolAnnotations`, and structured error mapping
-- [ ] Wire `record_memory`, `get_episode`, and `get_project_timeline` end-to-end (with Redis Streams enqueue)
+- [x] Implement `src/dharana/auth/verifier.py` (JWKS cache, `exp`, `iss`, RFC 8707 `aud`, scope enforcement)
+- [x] Expose `/.well-known/oauth-protected-resource` (RFC 9728) and `/healthz` + `/readyz`
+- [x] Build FastMCP Streamable HTTP gateway (`/mcp`) with `TransportSecuritySettings`, `ToolAnnotations`, and structured error mapping
+- [x] Wire `record_memory`, `get_episode`, and `get_project_timeline` end-to-end (with Redis Streams enqueue)
 - **Exit Criteria:** Passes `npx @modelcontextprotocol/inspector`; rejects invalid `aud`, expired tokens, and missing scopes with 401/403; `record_memory` acknowledges in < 250 ms.
 
 ---
