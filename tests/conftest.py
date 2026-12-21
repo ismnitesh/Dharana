@@ -10,9 +10,12 @@ import httpx
 import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import ec
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from dharana.app import create_app
 from dharana.config import GatewaySettings
+from dharana.graph.engine import graph_driver
+from tests.retrieval_data import Corpus, embed
 
 ISSUER = "https://issuer.example.test"
 RESOURCE = "https://dharana.niteshagrawal.net/mcp"
@@ -65,10 +68,19 @@ async def client(
         if not value:
             pytest.skip("Requires migrated PostgreSQL and Redis test endpoints")
         monkeypatch.setenv(f"DHARANA_{name}_URL", value)
-    monkeypatch.setenv("DHARANA_FALKORDB_URL", "redis://localhost:1")
+    monkeypatch.setenv(
+        "DHARANA_FALKORDB_URL",
+        os.getenv("DHARANA_TEST_FALKORDB_URL", "redis://localhost:1")
+        if integration
+        else "redis://localhost:1",
+    )
     monkeypatch.setenv("DHARANA_ISSUER", ISSUER)
     monkeypatch.setenv("DHARANA_JWKS_URL", ISSUER + "/keys")
-    app = create_app(GatewaySettings(), transport=httpx.MockTransport(identity.jwks))
+    app = create_app(
+        GatewaySettings(),
+        embed_query=embed,
+        transport=httpx.MockTransport(identity.jwks),
+    )
     async with (
         app.router.lifespan_context(app),
         httpx.AsyncClient(
@@ -94,3 +106,18 @@ async def rpc(
 def anyio_backend() -> str:
     # Keep the MCP lifespan and its AnyIO cancel scope in the same task.
     return "asyncio"
+
+
+@pytest.fixture
+async def corpus() -> AsyncIterator[Corpus]:
+    url = os.getenv("DHARANA_TEST_POSTGRES_URL")
+    graph = os.getenv("DHARANA_TEST_FALKORDB_URL")
+    if not url or not graph:
+        pytest.skip("Requires disposable PostgreSQL and FalkorDB")
+    engine = create_async_engine(url, hide_parameters=True)
+    driver = graph_driver(graph)
+    try:
+        yield Corpus(async_sessionmaker(engine), driver)
+    finally:
+        await driver.close()
+        await engine.dispose()
