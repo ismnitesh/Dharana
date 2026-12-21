@@ -94,7 +94,7 @@
     <small>Docs</small><h2>Quick reference</h2>
     <p>Dharana is in development. These tools are available on a configured development server. This page runs offline after loading and never connects to a server for memories.</p>
     <details><summary>What is MCP?</summary><p>The Model Context Protocol lets an AI client discover and call tools on a server. Dharana exposes memory tools over Streamable HTTP. The server uses the authenticated identity to determine whose memories the client can access.</p></details>
-    <details><summary>How do agents record decisions?</summary><p>Call <code>record_memory</code> with a project and the decision text. Keep the returned episode ID to retrieve the entry while the graph updates in the background.</p></details>
+    <details><summary>How do agents record decisions?</summary><p>Call <code>record_memory</code> with the project slug (<code>project</code>), a short <code>title</code>, and the decision summary (<code>content</code>). Set <code>memory_type</code> to <code>decision</code>. Keep the returned episode ID to retrieve the entry while the graph updates in the background.</p></details>
     <details><summary>How do agents read past decisions?</summary><p>Use <code>get_project_timeline</code> to browse a project’s history and <code>get_episode</code> to read a specific entry by ID. The date-based question in the demo illustrates planned search behavior.</p></details>
   </section>
 </main>

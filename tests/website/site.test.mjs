@@ -18,3 +18,11 @@ test('page links resolve inside the static directory', () => {
     else assert.ok(existsSync(new URL(path, root)), path);
   }
 });
+
+test('the recording guide names every required field', () => {
+  const page = readFileSync(new URL('../../website/index.html', import.meta.url), 'utf8');
+  const guide = page.split('<code>record_memory</code>')[1].split('</details>')[0];
+  for (const field of ['project', 'title', 'content', 'memory_type']) {
+    assert.ok(guide.includes(`<code>${field}</code>`), field);
+  }
+});
