@@ -93,3 +93,18 @@ before embedding, extracted facts before display and reasons before auditing.
 The gateway uses an explicit DHARANA_SEARCH_API_KEY for external embeddings.
 Keep it outside the repository. The offline evaluation injects a local
 embedding function even if credentials are present.
+
+## Edge and telemetry
+
+Publish only the TLS proxy. Keep gateway and data ports private. Disable
+forwarded-header trust on the gateway. Scrapes require a loopback peer
+and local Host header. Never add a metrics proxy route. Collect only the
+allowlisted JSON events. Disable raw access logs and avoid forwarding
+unfiltered dependency logs or exception traces to Loki.
+
+The rehearsal uses a temporary certificate and service account on an isolated
+network. Never import the generated test realm into a persistent IdP.
+CIMD fetches are an outbound trust boundary. Restrict domains and redirects
+and enforce network egress restrictions before allowing external metadata.
+Authorize dynamic registrations administratively. Keep anonymous registration
+disabled. No public issuer or audience change is part of the local setup.

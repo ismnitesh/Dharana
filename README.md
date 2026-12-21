@@ -136,3 +136,9 @@ their respective integration tests.
 
 The [static website](website/README.md) has a separate npm build. Its playground
 uses synthetic data and its documentation search runs entirely in the browser.
+
+## Local TLS rehearsal
+
+Run `sh deploy/rehearse.sh` from the repository root with Docker Compose,
+OpenSSL and uv available. See [Deployment and monitoring](docs/DEPLOYMENT.md)
+for the disposable Keycloak setup, private metrics and Grafana dashboard.

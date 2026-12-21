@@ -1,0 +1,44 @@
+{
+  "realm": "dharana",
+  "enabled": true,
+  "sslRequired": "all",
+  "registrationAllowed": false,
+  "clientScopes": [
+    {"name":"dharana:read","protocol":"openid-connect","attributes":{"include.in.token.scope":"true"}},
+    {"name":"dharana:write","protocol":"openid-connect","attributes":{"include.in.token.scope":"true"}}
+  ],
+  "defaultOptionalClientScopes":["dharana:read","dharana:write"],
+  "clients": [
+    {
+      "clientId":"dharana","protocol":"openid-connect","bearerOnly":true,
+      "attributes":{"resource_url":"https://dharana.niteshagrawal.net/mcp"}
+    },
+    {
+      "clientId":"dharana-local","protocol":"openid-connect","publicClient":true,
+      "standardFlowEnabled":true,"implicitFlowEnabled":false,"directAccessGrantsEnabled":false,
+      "redirectUris":["http://127.0.0.1:8765/callback"],
+      "attributes":{"pkce.code.challenge.method":"S256"},
+      "optionalClientScopes":["dharana:read","dharana:write"],
+      "protocolMappers":[
+        {"name":"dharana-resource","protocol":"openid-connect","protocolMapper":"oidc-audience-mapper",
+         "config":{"included.client.audience":"dharana","access.token.claim":"true","id.token.claim":"false"}}
+      ]
+    }
+  ],
+  "clientProfiles":{"profiles":[{
+    "name":"dharana-cimd",
+    "executors":[{"executor":"client-id-metadata-document","configuration":{
+      "cimd-allow-http-scheme":false,
+      "cimd-allow-permitted-domains":["claude.ai"],
+      "cimd-restrict-same-domain":true,
+      "cimd-resource-indicator-allow-list":["https://dharana.niteshagrawal.net/mcp"]
+    }}]
+  }]},
+  "clientPolicies":{"policies":[{
+    "name":"dharana-https-clients","enabled":true,"profiles":["dharana-cimd"],
+    "conditions":[{"condition":"client-id-uri","configuration":{
+      "client-id-uri-scheme":["https"],
+      "client-id-uri-allow-permitted-domains":["claude.ai"]
+    }}]
+  }]}
+}
