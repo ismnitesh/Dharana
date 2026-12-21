@@ -76,6 +76,12 @@ Dharana provides persistent, temporally aware engineering memory shared across t
 - **Output:** Compact JSON object containing `results[]` (`fact_id`, `fact`, `project`, `memory_type`, `valid_from`, `invalid_at`, `source_agent`, `episode_id`, `relevance_score`), `total_matched`, `truncated`, and `next_hint`.
 - **Hard Payload Cap:** Max 2,500 estimated tokens.
 
+The structured result includes all fields. Text previews retain the fact,
+fact ID, source agent and episode ID. The estimate counts four UTF-8 bytes
+per token across both representations. `total_matched` counts verified
+candidates before the response limit. `truncated` also covers shortened
+previews. Historical intervals include the start and exclude the end.
+
 #### 2. `get_episode`
 - **Inputs:**
   - `episode_id` (`string`, required): ULID/UUID returned by `search_memory` or `get_project_timeline`.
@@ -103,6 +109,11 @@ Dharana provides persistent, temporally aware engineering memory shared across t
 - **Output:** `{ "episode_id": "...", "status": "queued" | "duplicate", "redactions_applied": 0 }`.
 
 #### 5. `invalidate_fact`
+
+Pass the opaque fact ID from search. Supply a nonblank reason. Future
+cutoffs return `INVALID_ARGUMENT`. Repeating a manual invalidation returns
+the initial cutoff and preserves the original reason.
+
 - **Inputs:**
   - `fact_id` (`string`, required).
   - `reason` (`string`, required, max 500 chars).

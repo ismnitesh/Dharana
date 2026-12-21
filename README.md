@@ -70,8 +70,22 @@ uv run --env-file .env uvicorn dharana.app:create_app --factory --app-dir src --
 Check `http://127.0.0.1:8000/readyz`. Connect MCP Inspector using Streamable HTTP
 at `http://127.0.0.1:8000/mcp`. Supply a bearer access token through the
 authorization header with audience `https://dharana.niteshagrawal.net/mcp`.
-Use `dharana:write` for record_memory and `dharana:read` for get_episode and
-get_project_timeline. Search and invalidation follow in Milestone 2.2.
+Use `dharana:write` for `record_memory` and `invalidate_fact`. Use
+`dharana:read` for `search_memory`, `get_episode` and `get_project_timeline`.
+
+Apply migrations through 0002 before starting the gateway. Search requires
+indexed episodes and the same FalkorDB as the worker. By default it uses
+keyword ranking and graph traversal. Set `DHARANA_SEARCH_API_KEY` privately
+to enable OpenAI vector search. This sends redacted queries to OpenAI.
+
+For example, call `search_memory` with
+`{"project":"platform","query":"billing database"}`. Pass an RFC 3339
+`as_of` timestamp for history. Use the returned `episode_id` to fetch a
+source, or pass `fact_id` with a correction reason to `invalidate_fact`.
+
+Run `uv run pytest tests/evals -qs` with all three disposable test URLs set
+to measure 60 signed MCP queries over 60 synthetic episodes. The benchmark
+uses local embeddings and excludes network calls to a model provider.
 
 Gateway integration tests use ephemeral signing keys and a mock JWKS endpoint.
 Set `DHARANA_TEST_REDIS_URL` to a separate disposable Redis 7 instance alongside
