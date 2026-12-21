@@ -27,6 +27,10 @@ All product specifications, architecture designs, security invariants, decision 
 - [ADR-0009 — Scoped hybrid retrieval and audited fact invalidation](adr/0009-hybrid-retrieval.md)
 - [ADR-0010 — Deployment and telemetry boundaries](adr/0010-deployment-observability.md)
 
+- [ADR-0011 — Website dependency and readiness tests](adr/0011-readiness.md)
+
 ## Operations
 
 [Run the isolated TLS rehearsal and configure monitoring](DEPLOYMENT.md).
+
+[Production readiness checks, costs and rollout gates](READINESS.md).
