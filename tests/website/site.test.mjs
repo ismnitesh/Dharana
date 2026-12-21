@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync,readdirSync} from 'node:fs';
+import {snapshot,simulate,tools} from '../../website/src/model.ts';
+
+test('effective and recorded dates bound available decisions independently',()=>{
+  assert.equal(snapshot(1,5).database,'MongoDB');
+  assert.equal(snapshot(2,1).database,'MongoDB');
+  assert.equal(snapshot(2,2).database,'PostgreSQL');
+  assert.equal(snapshot(5,5).events.length,6);
+  assert.equal(snapshot(0,5).events.length,1);
+  assert.match(snapshot(3,3).events.at(-1).title,/Redis/);
+});
+test('sample requests work and invalid inputs have recovery instructions',()=>{
+  for(const tool of tools) assert.ok(!simulate(tool,tool.args).error_code,tool.name);
+  for(const args of [{}, {...tools[0].args,owner_id:'other'}, {...tools[0].args,project:'Bad slug'}])
+    assert.ok(simulate(tools[0],args).recovery_hint);
+});
+const root=new URL('../../website/dist/',import.meta.url);
+test('pages and local assets resolve on a static origin',()=>{
+  const files=readdirSync(root,{recursive:true}).filter(f=>f.endsWith('.html'));
+  assert.ok(files.length>=22);
+  for(const file of files){
+    const html=readFileSync(new URL(file,root),'utf8');
+    for(const [,path] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)){
+      const url=new URL(path==='/'?'/index.html':path,'https://example.org');
+      const target=new URL(url.pathname.slice(1),root);
+      assert.ok(existsSync(target),file+' '+path);
+      if(url.hash) assert.ok(readFileSync(target,'utf8').includes('id="'+url.hash.slice(1)+'"'),path);
+    }
+  }
+  assert.ok(existsSync(new URL('pagefind/pagefind.js',root)));
+});
+test('recording guide covers all required inputs',()=>{
+  const guide=readFileSync(new URL('docs/record_memory.html',root),'utf8');
+  for(const key of ['project','title','content','memory_type']) assert.match(guide,new RegExp('<code>'+key+'</code>'));
+});
+
+test('the full sitemap and accessible menu are available on every page',()=>{
+  const sitemap=readFileSync(new URL('sitemap.xml',root),'utf8');
+  for(const file of readdirSync(root,{recursive:true}).filter(path=>path.endsWith('.html')&&path!=='404.html')){
+    const page=readFileSync(new URL(file,root),'utf8');
+    assert.ok(page.includes('aria-controls="navigation"'),file);
+    assert.ok(sitemap.includes('/'+(file==='index.html'?'':file)+'</loc>'),file);
+  }
+});
+test('timeline validation catches reversed bounds and out-of-range limits',()=>{
+  const timeline=tools.find(tool=>tool.name==='get_project_timeline');
+  for(const change of [{limit:31},{since:'2026-04-01T00:00:00Z'},{limit:1.2},{memory_types:['test']}]){
+    assert.equal(simulate(timeline,{...timeline.args,...change}).error_code,'INVALID_ARGUMENT');
+  }
+});
+
+test('calendar validation rejects normalized dates and incomplete times',()=>{
+  const timeline=tools.find(tool=>tool.name==='get_project_timeline');
+  for(const since of ['2026-02-30T00:00:00Z','2026-02-21T00:00Z','2026-02-21T24:00:00Z']){
+    assert.equal(simulate(timeline,{...timeline.args,since}).error_code,'INVALID_ARGUMENT');
+  }
+  assert.ok(!simulate(timeline,{...timeline.args,since:'2024-02-29T16:00:00.456+05:30'}).error_code);
+});
+test('search has no implicit dialog close on Enter',()=>{
+  const page=readFileSync(new URL('docs/start.html',root),'utf8');
+  assert.doesNotMatch(page,/<form method="dialog"[^>]*>\s*<input[^>]*type="search"/);
+});

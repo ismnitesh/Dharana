@@ -1,0 +1,78 @@
+---
+import Layout from '../Layout.astro';
+import Questions from '../Questions.astro';
+---
+<Layout title="Shared memory for AI agents">
+<script is:inline defer src="/orbit.js"></script>
+<script>import '../demo.mjs';</script>
+  <div class="sky">
+    <div class="wrap hero">
+      <div class="intro">
+        <span class="status">In development</span>
+        <h1>Memory that<br>moves with<br><span>your AI agents.</span></h1>
+        <p>Give your agents a shared record of project decisions through MCP. Start a new session without retelling the story.</p>
+        <div class="actions">
+          <a class="button primary" href="/playground.html">Try playground <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+          <a class="button" href="/architecture.html">How it works</a>
+        </div>
+      </div>
+      <div class="art">
+        <canvas aria-hidden="true"></canvas>
+        <button hidden id="motion" aria-label="Pause animation"></button>
+      </div>
+    </div>
+  </div>
+  <div class="wrap problem"><small>The context gap</small><h2>A new session starts from scratch.</h2><p>Your editor helped you migrate to PostgreSQL. Tomorrow’s terminal agent still sees MongoDB in the old README. Give both agents a dated source for the decision.</p></div><div class="features">
+    <div class="wrap grid">
+      <article>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="6" r="4"/><circle cx="6" cy="25" r="4"/><circle cx="26" cy="25" r="4"/><path d="m14 10-6 11m10-11 6 11m-14 4h12"/></svg>
+        <h2>Shared context</h2><p>Pick up a decision in another agent without pasting the entire chat.</p>
+      </article>
+      <article>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12a13 13 0 1 1 1 10M3 5v8h8m5-5v9l6 3"/></svg>
+        <h2>Temporal memory</h2><p>Trace a decision back to its source, even after it changes.</p>
+      </article>
+      <article>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8q0 9 12 15 12-6 12-15V7ZM10 16l4 4 8-9"/></svg>
+        <h2>Private by design</h2><p>Keep each user’s memories separate and mask detected secrets before storage.</p>
+      </article>
+    </div>
+  </div>
+  <section id="demo" class="wrap">
+    <small>Interactive demo</small>
+    <h2>One question, three points in time.</h2>
+    <p>Select a month to see what the team knew at the end of that month in a simulated project.</p>
+    <div class="panel">
+      <div>
+        <label for="month">Project timeline</label>
+        <input type="range" id="month" min="0" max="2" value="1" disabled>
+        <div class="months"><button>January</button><button>February</button><button>March</button></div>
+        <ol id="events"></ol>
+      </div>
+      <div class="reply">
+        <small>Agent query</small>
+        <h3>Which database are we using?</h3>
+        <output for="month"></output>
+        <p><a href="/playground.html">Explore the full history →</a></p>
+        <noscript>Enable JavaScript to explore this simulation.</noscript>
+      </div>
+    </div>
+  </section>
+  <section class="wrap">
+    <small>Engineering workflows</small><h2>From one session to the next.</h2>
+    <div class="grid">
+      <article><small>01 / Handoff</small><h3>Resume a bug fix</h3><p>Save a reproduction case, failed approaches and the next test. Open the project timeline in the next session.</p></article>
+      <article><small>02 / Sources</small><h3>Check a design choice</h3><p>Follow an episode ID to the original explanation before changing a payment constraint.</p></article>
+      <article><small>03 / Graph</small><h3>Track dependencies</h3><p>See which relationships changed when a queue moved out of the checkout process.</p></article>
+    </div>
+    <a href="/playground.html">Explore all five simulations →</a>
+  </section>
+  <section class="wrap">
+    <small>Architecture</small><h2>Where your decisions go</h2>
+    <div class="flow"><a href="/docs/integrations.html">MCP client</a> → <a href="/docs/security.html">Gateway & redaction</a> → <a href="/docs/concepts.html">PostgreSQL</a> → <a href="/docs/operations.html">Graph worker</a></div>
+    <p>Codex, Claude Code and Gemini illustrate the intended workflow. End-to-end client verification is planned. Today you can test the gateway locally with MCP Inspector.</p>
+    <div class="row"><a href="/architecture.html">Walk the data paths →</a><a href="/roadmap.html">View development progress →</a></div>
+  </section>
+  <section class="wrap"><small>Security</small><h2>You choose what to remember.</h2><p>Agents submit summaries explicitly. The gateway checks permissions and masks detected secrets before saving. A configured model provider can receive redacted content during extraction.</p><a href="/docs/security.html">Understand data handling →</a></section>
+  <section class="wrap"><small>FAQ</small><h2>Before you start</h2><Questions limit={3}/><a href="/faq.html">All questions →</a></section>
+</Layout>
