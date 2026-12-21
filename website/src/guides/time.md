@@ -17,4 +17,4 @@ The engineer documented the cutover on February 23. A session on February 21 cou
 
 In the [playground](/playground.html), select Time travel. Choose Feb 20 as the effective date and Feb 05 as the knowledge cutoff. Advance the second control to Feb 23 while leaving the first unchanged. The result switches to PostgreSQL. Open the supporting episode to see why.
 
-> This simulation demonstrates the two clocks. The implemented timeline filters recording dates. The proposed search contract has an effective-time filter called `as_of`. It does not expose both simulation controls.
+> This simulation demonstrates the two clocks. The implemented timeline filters recording dates. Search has an effective-time filter called `as_of`. It does not expose both simulation controls.

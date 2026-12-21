@@ -17,7 +17,7 @@ Dharana gives engineering agents a shared record of what changed and why. Each a
 2. In a fresh session, list recent entries for the same project. Read the titles and dates before selecting a source.
 3. Fetch the chosen entry by ID. Check whether a newer decision supersedes it before changing code.
 
-> The three tools in this workflow are implemented. Hybrid search and explicit fact invalidation are planned. The hosted service is still in development.
+> All five tools run locally. [Search indexed facts](/docs/search_memory.html) or [retire a fact](/docs/invalidate_fact.html) while keeping its history. Public deployment is pending.
 
 ## What to keep
 

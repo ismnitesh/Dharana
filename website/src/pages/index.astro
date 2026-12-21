@@ -8,7 +8,7 @@ import Questions from '../Questions.astro';
   <div class="sky">
     <div class="wrap hero">
       <div class="intro">
-        <span class="status">In development</span>
+        <span class="status">Five MCP tools · Local preview</span>
         <h1>Memory that<br>moves with<br><span>your AI agents.</span></h1>
         <p>Give your agents a shared record of project decisions through MCP. Start a new session without retelling the story.</p>
         <div class="actions">
@@ -70,7 +70,7 @@ import Questions from '../Questions.astro';
   <section class="wrap">
     <small>Architecture</small><h2>Where your decisions go</h2>
     <div class="flow"><a href="/docs/integrations.html">MCP client</a> → <a href="/docs/security.html">Gateway & redaction</a> → <a href="/docs/concepts.html">PostgreSQL</a> → <a href="/docs/operations.html">Graph worker</a></div>
-    <p>Codex, Claude Code and Gemini illustrate the intended workflow. End-to-end client verification is planned. Today you can test the gateway locally with MCP Inspector.</p>
+    <p>Codex, Claude Code and Gemini illustrate the intended workflow. End-to-end client verification is planned. Try <a href="/docs/search_memory.html">historical search</a> in the simulator or <a href="/docs/operations.html">rehearse HTTPS locally</a>.</p>
     <div class="row"><a href="/architecture.html">Walk the data paths →</a><a href="/roadmap.html">View development progress →</a></div>
   </section>
   <section class="wrap"><small>Security</small><h2>You choose what to remember.</h2><p>Agents submit summaries explicitly. The gateway checks permissions and masks detected secrets before saving. A configured model provider can receive redacted content during extraction.</p><a href="/docs/security.html">Understand data handling →</a></section>

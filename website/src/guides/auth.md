@@ -17,8 +17,8 @@ Check the resource identifier, authorization server and supported scopes. Local 
 
 ## Scopes
 
-- `dharana:read` permits timeline and episode lookups.
-- `dharana:write` permits recording memories.
+- `dharana:read` permits search, timeline and episode lookups.
+- `dharana:write` permits recording memories and invalidating facts.
 
 Ask for both only for workflows that read and write. The gateway uses the verified subject to select the owner. Never send tenant identifiers as tool arguments.
 

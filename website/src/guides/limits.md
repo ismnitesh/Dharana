@@ -11,7 +11,7 @@ Project slugs contain up to 63 lowercase letters, digits or hyphens and start wi
 
 ## Result limits
 
-The project timeline returns 15 entries by default and accepts 1–30. Episode responses use an estimated 4,000-token budget. Check `truncated` before assuming a source is complete. Planned search has a separate target budget of 2,500 estimated tokens.
+The project timeline returns 15 entries by default and accepts 1–30. Episode responses use an estimated 4,000-token budget. Check `truncated` before assuming a source is complete. Search defaults to five results, accepts 1–15 and caps the response at 2,500 estimated tokens.
 
 ## Terminology
 

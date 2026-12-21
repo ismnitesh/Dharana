@@ -17,6 +17,8 @@ Supply settings through the process environment or a private `.env` file loaded 
 
 The protected resource is fixed at `https://dharana.niteshagrawal.net/mcp`. The loopback transport address is a separate setting in your client. See [authentication](/docs/auth.html).
 
+Search combines keyword ranking and graph traversal by default. Set `DHARANA_SEARCH_API_KEY` privately to add vector retrieval. This sends redacted queries to OpenAI and may incur charges.
+
 ## Worker only
 
 `DHARANA_SEMAPHORE_LIMIT` controls concurrent project ingestions. The default is 4 and the valid range is 1–32. Allow a database connection per active job per process.
