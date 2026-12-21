@@ -159,7 +159,7 @@ function run(){
 }
 function resetTool(){
   const tool=tools[picker.selectedIndex];
-  text('scope',(tool.planned?'Planned · ':'Implemented · ')+'dharana:'+tool.scope);
+  text('scope','Implemented · '+'dharana:'+tool.scope);
   text('description',tool.description);
   byId<HTMLAnchorElement>('reference').href='/docs/'+tool.name+'.html';
   args.value=json(tool.args);

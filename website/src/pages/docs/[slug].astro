@@ -29,7 +29,7 @@ const {Content,tool}=entry;
 <div data-pagefind-body>
 <small>{entry.group}</small>
 <h1 data-pagefind-meta="title">{entry.title}</h1>
-{tool?<><span class="status">{tool.planned?'Planned · 2.2':'Implemented'} · dharana:{tool.scope}</span>
+{tool?<><span class="status">Implemented · dharana:{tool.scope}</span>
 <p>{tool.description}</p>
 <h2 id="arguments">Arguments</h2>
 <dl>{Object.entries(tool.fields).map(([name,rule])=><><dt><code>{name}</code></dt><dd>{rule}</dd></>)}</dl>
@@ -41,7 +41,7 @@ const {Content,tool}=entry;
 <Code code={JSON.stringify(tool.response,null,2)} lang="json" theme="github-dark"/>
 <p>{tool.note}</p>
 <h2 id="recovery">Recovery</h2>
-<p>{tool.planned?'This operation is absent from the current tool list. Check the server version before calling it.':'If validation fails, compare the arguments with tools/list. Send only the fields above. Request the indicated scope if access is denied.'}</p>
+<p>If validation fails, compare the arguments with tools/list. Send only the fields above. Request the indicated scope if access is denied.</p>
 <p>Keep credentials out of memory content. The authenticated user determines ownership. See <a href="/docs/errors.html">error recovery</a> and <a href="/docs/security.html">data handling</a>.</p>
 </>:<Content/>}
 </div>
