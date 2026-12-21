@@ -83,3 +83,13 @@ data. The ontology and extraction instructions are fixed in code. Model output
 cannot choose graph identity or invoke tools. Treat extracted facts as
 untrusted data even with prompt framing. The DLQ carries no raw input or
 exception text. Graphiti telemetry is disabled in the worker entry point.
+
+## Retrieval and corrections
+
+Only verified owner projects with indexed episode provenance can contribute
+facts. Resolve every fact ID within that owner's graph. Hide inaccessible
+facts behind the same NOT_FOUND response as missing facts. Redact queries
+before embedding, extracted facts before display and reasons before auditing.
+The gateway uses an explicit DHARANA_SEARCH_API_KEY for external embeddings.
+Keep it outside the repository. The offline evaluation injects a local
+embedding function even if credentials are present.

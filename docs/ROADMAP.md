@@ -37,9 +37,9 @@ Codex and human contributors should implement milestones sequentially. Each mile
 - **Exit Criteria:** Submitting two contradictory episodes invalidates the older graph edge (`invalid_at` populated) without deleting historical provenance.
 
 ### Milestone 2.2 — Hybrid Retrieval, Temporal Queries & Invalidation
-- [ ] Implement `search_memory` with parallel vector + BM25 + graph traversal, RRF ranking, `as_of` temporal filtering, and 2,500-token ceiling
-- [ ] Implement `invalidate_fact` with owner verification and audit logging
-- [ ] Build `tests/evals/` benchmark harness (50+ multi-session engineering episodes)
+- [x] Implement `search_memory` with parallel vector + BM25 + graph traversal, RRF ranking, `as_of` temporal filtering, and 2,500-token ceiling
+- [x] Implement `invalidate_fact` with owner verification and audit logging
+- [x] Build `tests/evals/` benchmark harness (50+ multi-session engineering episodes)
 - **Exit Criteria:** `search_memory` p95 < 400 ms; Recall@5 > 85%; temporal accuracy > 95%; avg retrieved context < 800 tokens.
 
 ---

@@ -62,6 +62,8 @@ async def test_rotation(client: AsyncClient, identity: Identity) -> None:
 async def test_scopes(client: AsyncClient, identity: Identity) -> None:
     for tool, scope in [
         ("record_memory", "dharana:read"),
+        ("invalidate_fact", "dharana:read"),
+        ("search_memory", "dharana:write"),
         ("get_episode", "dharana:write"),
         ("get_project_timeline", "dharana:admin"),
     ]:
@@ -94,10 +96,12 @@ async def test_tools(client: AsyncClient, identity: Identity) -> None:
         "record_memory",
         "get_episode",
         "get_project_timeline",
+        "search_memory",
+        "invalidate_fact",
     }
     for tool in tools:
         annotations = tool["annotations"]
-        write = tool["name"] == "record_memory"
+        write = tool["name"] in {"record_memory", "invalidate_fact"}
         assert annotations["readOnlyHint"] is not write
         assert annotations["destructiveHint"] is write
         assert not annotations["openWorldHint"]
@@ -222,3 +226,29 @@ def test_invalid_issuer_and_jwks(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(ValidationError) as exc:
         GatewaySettings()
     assert {e["loc"][0] for e in exc.value.errors()} >= {"issuer", "jwks_url"}
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "name,arguments",
+    [
+        ("search_memory", {"query": "   "}),
+        ("search_memory", {"query": "test", "owner_id": "other"}),
+        ("search_memory", {"query": "test", "group_id": "other"}),
+        ("search_memory", {"query": "test", "limit": 16}),
+        ("search_memory", {"query": "test", "as_of": "yesterday"}),
+        ("invalidate_fact", {"fact_id": "test", "reason": " "}),
+        ("invalidate_fact", {"fact_id": "test", "reason": "x" * 501}),
+    ],
+)
+async def test_retrieval_validation(
+    client: AsyncClient, identity: Identity, name: str, arguments: dict[str, Any]
+) -> None:
+    response = await rpc(
+        client, identity.headers(), "tools/call", name=name, arguments=arguments
+    )
+    result = response.json()["result"]
+    assert (
+        result["isError"]
+        and result["structuredContent"]["error_code"] == "INVALID_ARGUMENT"
+    )

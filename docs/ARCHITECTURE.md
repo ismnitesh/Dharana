@@ -116,10 +116,15 @@ CREATE TABLE audit_events (
     actor_client_id TEXT NOT NULL,
     tool_name       TEXT NOT NULL,
     resource_id     TEXT,
+    invalid_at      TIMESTAMPTZ,
+    reason_redacted TEXT,
     latency_ms      INTEGER NOT NULL,
     status_code     TEXT NOT NULL,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE UNIQUE INDEX uq_manual_fact ON audit_events (owner_id, resource_id)
+    WHERE tool_name = 'invalidate_fact';
 
 CREATE INDEX idx_audit_events_owner_created
     ON audit_events (owner_id, created_at DESC);
@@ -189,7 +194,7 @@ tool dispatch. See [ADR-0006](adr/0006-mcp-gateway.md).
   at a Unicode boundary and omits oversized optional metadata if necessary.
 - `get_project_timeline` returns an episodes array ordered newest first.
   Owner, slug, inclusive time bounds and optional types apply before LIMIT.
-- Search and invalidation are deferred to milestone 2.2.
+
 
 ## Milestone 2.1 extraction
 
@@ -203,4 +208,21 @@ Each attempt has a 60-second timeout. Failures retry after one and two seconds.
 On the third failure the worker commits a generic error, then records only
 message ID, subject, episode ID and reason in `dharana:ingest:dlq` before ACK.
 Infrastructure failures leave unacknowledged jobs reclaimable after restart.
-Use the same [group mapping](adr/0007-graph-worker.md) for every future read.
+Use the same [group mapping](adr/0007-graph-worker.md) for every read.
+
+## Milestone 2.2 retrieval
+
+`retrieval/service.py` enumerates indexed projects owned by the subject.
+`graph/search.py` runs up to three searches per project concurrently.
+Each supplies at most 60 candidates. Rank full-text hits with BM25 over the
+candidate pool. Traverse two hops from up to eight matching entities.
+Share one optional query embedding across projects. Fuse per-project ranks
+with 1 / (60 + rank), then order by score and fact ID across projects.
+Verify indexed episode provenance and memory type in PostgreSQL and apply
+half-open time intervals. The gateway budgets both MCP result copies together.
+
+Migration 0002 adds the cutoff and redacted reason to the audit table.
+The first manual invalidation commits under the project lock. A separate
+conditional graph update can only shorten validity. Reads apply the earlier
+of both cutoffs even if the graph update failed. Retry the same request to
+repair a missed update. See [ADR-0009](adr/0009-hybrid-retrieval.md).
