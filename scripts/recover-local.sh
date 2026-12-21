@@ -26,7 +26,14 @@ create() {
   created=$(docker create -p "127.0.0.1::$1" "${@:2}")
   containers+=("$created")
 }
-port() { docker port "$1" "$2/tcp" | cut -d: -f2; }
+port() {
+  local mapping number
+  mapping=$(docker port "$1" "$2/tcp") || return 1
+  [[ "$mapping" =~ ^127[.]0[.]0[.]1:([1-9][0-9]{0,4})$ ]] || return 1
+  number=${BASH_REMATCH[1]}
+  (( number <= 65535 )) || return 1
+  echo "$number"
+}
 wait_ready() {
   for i in {1..60}; do
     if docker exec "$pg" pg_isready -h 127.0.0.1 -U postgres -d dharana_test >/dev/null &&
@@ -50,10 +57,14 @@ start() {
   fi
   docker start "$pg" "$queue" "$graph" >/dev/null
   wait_ready
-  export DHARANA_POSTGRES_URL="postgresql+asyncpg://postgres:$POSTGRES_PASSWORD@127.0.0.1:$(port "$pg" 5432)/dharana_test"
+  local pg_port queue_port graph_port
+  pg_port=$(port "$pg" 5432)
+  queue_port=$(port "$queue" 6379)
+  graph_port=$(port "$graph" 6379)
+  export DHARANA_POSTGRES_URL="postgresql+asyncpg://postgres:$POSTGRES_PASSWORD@127.0.0.1:$pg_port/dharana_test"
   export DHARANA_TEST_POSTGRES_URL="$DHARANA_POSTGRES_URL"
-  export DHARANA_TEST_REDIS_URL="redis://127.0.0.1:$(port "$queue" 6379)"
-  export DHARANA_TEST_FALKORDB_URL="redis://127.0.0.1:$(port "$graph" 6379)"
+  export DHARANA_TEST_REDIS_URL="redis://127.0.0.1:$queue_port"
+  export DHARANA_TEST_FALKORDB_URL="redis://127.0.0.1:$graph_port"
 }
 snapshot() {
   local dir file
