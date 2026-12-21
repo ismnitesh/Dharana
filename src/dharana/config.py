@@ -1,6 +1,8 @@
 """Service endpoints validated at startup."""
 
-from pydantic import Field, PostgresDsn, RedisDsn
+from urllib.parse import urlsplit
+
+from pydantic import Field, PostgresDsn, RedisDsn, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,3 +16,25 @@ class Settings(BaseSettings):
     postgres_url: PostgresDsn = Field(repr=False)
     redis_url: RedisDsn = Field(repr=False)
     falkordb_url: RedisDsn = Field(repr=False)
+
+
+class GatewaySettings(Settings):
+    """Only the gateway needs identity-provider configuration."""
+
+    issuer: str
+    jwks_url: str
+
+    @field_validator("issuer", "jwks_url")
+    @classmethod
+    def require_https(cls, value: str) -> str:
+        url = urlsplit(value)
+        if (
+            url.scheme != "https"
+            or not url.hostname
+            or url.username is not None
+            or url.fragment
+            or url.query
+            or any(c.isspace() for c in value)
+        ):
+            raise ValueError("Expected an absolute HTTPS URL without credentials")
+        return value
