@@ -8,7 +8,12 @@ from graphiti_core import Graphiti
 from redis.asyncio import Redis
 from redis.exceptions import ResponseError
 from sqlalchemy import make_url
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
 
 from dharana.config import WorkerSettings
 from dharana.db import repositories as db
@@ -127,6 +132,15 @@ class Worker:
             return failed
 
 
+def worker_database(config: WorkerSettings) -> AsyncEngine:
+    return create_async_engine(
+        make_url(str(config.postgres_url)).set(drivername="postgresql+asyncpg"),
+        hide_parameters=True,
+        pool_size=config.semaphore_limit,
+        max_overflow=0,
+    )
+
+
 async def main() -> None:
     config = WorkerSettings()
     os.environ["GRAPHITI_TELEMETRY_ENABLED"] = "false"
@@ -135,10 +149,7 @@ async def main() -> None:
             "Configure the extraction provider before starting the worker"
         )
     driver = graph_driver(str(config.falkordb_url))
-    sql = create_async_engine(
-        make_url(str(config.postgres_url)).set(drivername="postgresql+asyncpg"),
-        hide_parameters=True,
-    )
+    sql = worker_database(config)
     redis = Redis.from_url(str(config.redis_url), decode_responses=True)
     try:
         worker = Worker(

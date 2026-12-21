@@ -230,7 +230,7 @@ async def finish_episode(
         )
         .values(
             status="failed" if failed else "indexed",
-            processed_at=func.now(),
+            processed_at=func.clock_timestamp(),
             error_message="extraction_failed" if failed else None,
         )
     )

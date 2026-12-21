@@ -8,6 +8,7 @@ import pytest
 import pytest_asyncio
 from redis.asyncio import Redis
 from redis.typing import FieldT
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from dharana.db.repositories import get_episode, record_memory
@@ -65,12 +66,17 @@ async def test_worker_retries_recovers_and_skips_replay(
     await redis.xreadgroup(runner.GROUP, "abandoned", {runner.STREAM: ">"}, count=1)
     await asyncio.sleep(0.02)
 
+    extraction_times = []
+
     async def inspect(**kwargs: object) -> None:
         assert kwargs["owner_id"] == owner and kwargs["project"] == "core"
         assert "fake" not in str(kwargs["content"])
         async with sessions() as session:
             row = await get_episode(session, owner_id=owner, episode_id=episode)
             assert row and row.status == "processing"
+            extraction_times.append(
+                await session.scalar(select(func.clock_timestamp()))
+            )
         if graph.index.await_count == 1:
             raise TimeoutError
 
@@ -82,6 +88,8 @@ async def test_worker_retries_recovers_and_skips_replay(
     async with sessions() as session:
         row = await get_episode(session, owner_id=owner, episode_id=episode)
         assert row and row.status == "indexed" and row.processed_at
+        assert extraction_times[-1] is not None
+        assert row.processed_at >= extraction_times[-1]
     assert (await redis.xpending(runner.STREAM, runner.GROUP))["pending"] == 0
 
 
@@ -154,3 +162,26 @@ async def test_concurrency_limit_and_same_project_serialization(
     await worker.poll()
     assert graph.index.await_count == 4
     assert not overlap and max(sizes) == 2
+
+
+async def test_worker_pool_capacity(monkeypatch: pytest.MonkeyPatch) -> None:
+    from dharana.config import WorkerSettings
+
+    url = os.getenv("DHARANA_TEST_POSTGRES_URL")
+    if not url:
+        pytest.skip("Requires disposable PostgreSQL")
+    monkeypatch.setenv("DHARANA_POSTGRES_URL", url)
+    monkeypatch.setenv("DHARANA_REDIS_URL", "redis://localhost")
+    monkeypatch.setenv("DHARANA_FALKORDB_URL", "redis://localhost")
+    monkeypatch.setenv("DHARANA_SEMAPHORE_LIMIT", "32")
+    settings = WorkerSettings()
+    pool = runner.worker_database(settings)
+    from contextlib import AsyncExitStack
+
+    try:
+        async with AsyncExitStack() as connections:
+            async with asyncio.timeout(15):
+                for _ in range(settings.semaphore_limit):
+                    await connections.enter_async_context(pool.connect())
+    finally:
+        await pool.dispose()

@@ -99,7 +99,7 @@ checks migration reversibility on an empty database and runs the full suite.
 Use PostgreSQL, Redis 7 and a dedicated FalkorDB instance on a trusted local
 network. Start the Compose services and apply migrations first. Configure
 `DHARANA_FALKORDB_URL` using the local redis:// endpoint from .env.example.
-Set `DHARANA_SEMAPHORE_LIMIT` to 1–32 if needed (default 4).
+Set `DHARANA_SEMAPHORE_LIMIT` to 1–32 if needed (default 4). Budget one PostgreSQL connection per concurrent job per worker process.
 
 The worker uses Graphiti's default OpenAI clients. Starting it with pending
 jobs sends redacted memory data to the provider and can incur charges.
