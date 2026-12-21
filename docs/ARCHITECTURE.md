@@ -226,3 +226,17 @@ The first manual invalidation commits under the project lock. A separate
 conditional graph update can only shorten validity. Reads apply the earlier
 of both cutoffs even if the graph update failed. Retry the same request to
 repair a missed update. See [ADR-0009](adr/0009-hybrid-retrieval.md).
+
+## Milestone 3.1 gateway deployment
+
+The multi-stage image runs one Uvicorn process as UID 10001. Nginx terminates
+TLS 1.3 and forwards only resource discovery, health, readiness and MCP.
+PostgreSQL migrations run separately before serving requests. The same image
+can run the worker with a separate command and separate model credentials.
+The disposable [rehearsal](DEPLOYMENT.md) intentionally excludes the worker.
+
+`observability.py` provides an app-local prometheus-client registry and JSON
+events. Measure tool time from dispatch through structured result construction,
+including validation errors. The HTTP counter covers requests reaching gateway
+middleware, excluding earlier edge or body-limit rejections. Collect on
+loopback within the same network namespace. See [ADR-0010](adr/0010-deployment-observability.md).

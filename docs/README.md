@@ -25,3 +25,8 @@ All product specifications, architecture designs, security invariants, decision 
 - [ADR-0007 — Graphiti ingestion, namespace encoding and worker recovery](adr/0007-graph-worker.md)
 - [ADR-0008 — Static documentation and simulated playground](adr/0008-static-docs.md)
 - [ADR-0009 — Scoped hybrid retrieval and audited fact invalidation](adr/0009-hybrid-retrieval.md)
+- [ADR-0010 — Deployment and telemetry boundaries](adr/0010-deployment-observability.md)
+
+## Operations
+
+[Run the isolated TLS rehearsal and configure monitoring](DEPLOYMENT.md).

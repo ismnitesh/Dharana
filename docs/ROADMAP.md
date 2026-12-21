@@ -47,9 +47,12 @@ Codex and human contributors should implement milestones sequentially. Each mile
 ## Phase 3: Multi-Agent & Gemini Web/App Rollout (Week 5)
 
 ### Milestone 3.1 — Deployment & Observability
-- [ ] Add production `Dockerfile` (multi-stage, non-root user) and Nginx reverse proxy config with TLS 1.3 for `dharana.niteshagrawal.net`
-- [ ] Configure Keycloak / IdP with RFC 8707 resource indicators, CIMD, and DCR/Manual Client Registration
-- [ ] Expose `/metrics` (Prometheus) and structured JSON logs (Loki-ready) + Grafana dashboard JSON
+- [x] Add production `Dockerfile` (multi-stage, non-root user) and Nginx reverse proxy config with TLS 1.3 for `dharana.niteshagrawal.net`
+- [x] Configure Keycloak / IdP with RFC 8707 resource indicators, CIMD, and DCR/Manual Client Registration
+- [x] Expose `/metrics` (Prometheus) and structured JSON logs (Loki-ready) + Grafana dashboard JSON
+- Local verification used a [disposable TLS rehearsal](DEPLOYMENT.md), manual
+  client registration, PKCE initiation, CIMD discovery and signed tool calls.
+  Public client metadata fetch, live deployment and onboarding are deferred.
 - **Exit Criteria:** Live HTTPS endpoint passes OAuth 2.1 discovery and end-to-end tool calls over TLS.
 
 ### Milestone 3.2 — Client Onboarding
