@@ -27,7 +27,7 @@ from starlette.responses import JSONResponse, Response
 from dharana.auth.metadata import METADATA, ORIGIN, READ, WRITE, challenge, metadata
 from dharana.auth.verifier import Verifier
 from dharana.config import GatewaySettings
-from dharana.mcp.server import MemoryServer, failure, required_scope
+from dharana.mcp.server import TOOLS, MemoryServer, failure, required_scope
 from dharana.retrieval.service import Embed, Retrieval
 
 BODY_LIMIT = 65536
@@ -99,6 +99,13 @@ def create_app(
         if request.method == "GET":
             if path in (METADATA, METADATA + "/mcp"):
                 return metadata(config.issuer)
+            if (
+                path == "/metrics"
+                and request.client
+                and request.client.host in {"127.0.0.1", "::1"}
+                and headers["host"].split(":")[0] in {"127.0.0.1", "localhost"}
+            ):
+                return server.telemetry.scrape()
             if path == "/healthz":
                 return JSONResponse({"status": "ok"})
             if path == "/readyz":
@@ -129,12 +136,19 @@ def create_app(
                         scope = required_scope(name)
                         if scope not in principal.scopes:
                             return challenge(scope)
-                        if not isinstance(params.get("arguments", {}), dict):
+                        if name not in TOOLS:
+                            error = failure(
+                                "NOT_FOUND", "Unknown tool.", "Refresh tools/list."
+                            )
+                        elif not isinstance(params.get("arguments", {}), dict):
                             error = failure(
                                 "INVALID_ARGUMENT",
                                 "Expected an object.",
                                 "Check the schema in tools/list.",
                             )
+                        else:
+                            error = None
+                        if error is not None:
                             return JSONResponse(
                                 {
                                     "jsonrpc": "2.0",
@@ -152,6 +166,17 @@ def create_app(
         request.state.principal = principal
         return await call_next(request)
 
-    app.add_middleware(BaseHTTPMiddleware, dispatch=gateway)
+    async def observed(
+        request: Request, call_next: RequestResponseEndpoint
+    ) -> Response:
+        status = 500
+        try:
+            response = await gateway(request, call_next)
+            status = response.status_code
+            return response
+        finally:
+            server.telemetry.http(request.scope["path"], status)
+
+    app.add_middleware(BaseHTTPMiddleware, dispatch=observed)
     app.add_middleware(RequestBodyLimitMiddleware, max_body_size=BODY_LIMIT)
     return app
