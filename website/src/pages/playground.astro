@@ -44,7 +44,7 @@ import {tools,decisions} from '../model';
 <div><small>Source episode</small><div id="source" aria-live="polite"></div><p>Drag to pan. Select a node to inspect the relationship. Dashed paths show superseded decisions.</p></div></div></div>
 <div data-view hidden>
 <div class="split">
-<div><label>Tool<select id="tools">{tools.map(t=><option value={t.name}>{t.name}{t.planned?' · Planned':''}</option>)}</select></label>
+<div><label>Tool<select id="tools">{tools.map(t=><option value={t.name}>{t.name}</option>)}</select></label>
 <button class="copy" id="copyArgs">Copy JSON</button><label>JSON arguments<textarea id="args" rows="10" spellcheck="false"></textarea></label>
 <div class="row"><button class="button primary" id="run">Simulate request</button><button id="restore">Reset sample</button></div></div>
 <div><small>Local simulator</small><h3 id="scope"></h3><p id="description"></p>

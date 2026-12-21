@@ -29,3 +29,9 @@ uv run --env-file .env alembic check
 ```
 
 Compare migration state with the intended checkout. Use disposable databases and queue instances for integration tests. These tests write records and streams.
+
+## Rehearse HTTPS locally
+
+From the repository root, run `sh deploy/rehearse.sh` with Docker Compose, OpenSSL 3+ and uv. The isolated stack starts Keycloak and Nginx, checks discovery and uses a temporary account to record and retrieve a synthetic memory. It publishes no ports and removes the test containers on exit.
+
+For a running gateway, scrape `http://127.0.0.1:8000/metrics` from its network namespace. The public proxy blocks this route. Import `deploy/dashboard.json` into Grafana for tool latency, outcomes, HTTP status and redaction counts.

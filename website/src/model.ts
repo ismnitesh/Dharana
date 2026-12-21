@@ -19,7 +19,7 @@ const summary={episode_id:id,title:decisions[2].title,memory_type:'decision',sou
 const record={project,title:summary.title,content:decisions[2].content,memory_type:'decision',source_agent:'Codex'};
 const stamp='2026-03-01T00:00:00Z';
 export interface Tool {
-  name:string; scope:string; planned?:boolean; description:string;
+  name:string; scope:string; description:string;
   fields:Record<string,string>; args:Record<string,unknown>; response:Record<string,unknown>;
   note:string;
 }
@@ -38,16 +38,16 @@ export const tools:Tool[]=[
     fields:{project:slug,since:'RFC 3339 timestamp · defaults to 14 days ago',until:'RFC 3339 timestamp · defaults to now',memory_types:'Optional array · '+kinds,limit:'Integer · 1–30, default 15'},
     args:{project,since:'2026-02-20T00:00:00Z',until:stamp,limit:5},response:{episodes:[summary]},
     note:'Use a timezone on both bounds and keep since at or before until. Widen the range if the list is empty. Fetch detailed content separately with get_episode.'},
-  {name:'search_memory',scope:'read',planned:true,description:'Find relevant facts at a point in time. Proposed contract for milestone 2.2.',
+  {name:'search_memory',scope:'read',description:'Find relevant facts at a point in time.',
     fields:{query:'Required natural-language string',project:'Optional project slug. Omit for all your projects.',memory_types:'Optional array · '+kinds,as_of:'RFC 3339 timestamp · defaults to current facts',limit:'Integer · 1–15, default 5'},
     args:{project,query:'Which database stores orders?',as_of:stamp},
-    response:{results:[{fact_id:'demo-3',fact:'Orders use PostgreSQL',project,memory_type:'decision',valid_from:'2026-02-20T00:00:00Z',invalid_at:null,source_agent:'Codex',episode_id:id,relevance_score:0.93}],total_matched:1,truncated:false,next_hint:'Read the source episode.'},
-    note:'The planned budget is 2,500 estimated tokens. Scores here are illustrative. Until this ships, read a timeline and inspect the relevant episodes.'},
-  {name:'invalidate_fact',scope:'write',planned:true,description:'Mark a fact as superseded while keeping its history. Proposed contract for milestone 2.2.',
+    response:{results:[{fact_id:'checkout-api/00000000-0000-4000-8000-000000000013',fact:'Orders use PostgreSQL',project,memory_type:'decision',valid_from:'2026-02-20T00:00:00Z',invalid_at:null,source_agent:'Codex',episode_id:id,relevance_score:0.93}],total_matched:1,truncated:false,next_hint:'Read the source episode.'},
+    note:'Results fit a 2,500-token estimate. Scores are illustrative. Follow episode_id to inspect the redacted source. For queued memories, check the timeline while indexing finishes.'},
+  {name:'invalidate_fact',scope:'write',description:'Mark a fact as superseded while keeping its history.',
     fields:{fact_id:'Required fact identifier',reason:'Required string · up to 500 characters',invalid_at:'RFC 3339 timestamp · defaults to current UTC time'},
-    args:{fact_id:'demo-1',reason:'Order storage migrated',invalid_at:'2026-02-20T00:00:00Z'},
-    response:{fact_id:'demo-1',status:'invalidated',invalid_at:'2026-02-20T00:00:00Z'},
-    note:'Use a fact ID from a search result. An episode ID identifies an entire entry and cannot stand in for the fact ID. The sample has no effect on saved data.'},
+    args:{fact_id:'checkout-api/00000000-0000-4000-8000-000000000011',reason:'Order storage migrated',invalid_at:'2026-02-20T00:00:00Z'},
+    response:{fact_id:'checkout-api/00000000-0000-4000-8000-000000000011',status:'invalidated',invalid_at:'2026-02-20T00:00:00Z'},
+    note:'Use a fact ID from a search result. An episode ID identifies an entire entry and cannot stand in for the fact ID. The first correction keeps its reason and cutoff on retry. Future cutoffs are rejected. This example is simulated.'},
 ];
 
 function validTimestamp(value:string){
@@ -70,11 +70,14 @@ export function simulate(tool:Tool,input:unknown):Record<string,unknown>{
     const value=values[key];
     if(value===undefined && !rule.startsWith('Required')) continue;
     if(key==='limit'){
-      if(typeof value!=='number'||!Number.isInteger(value)||value<1||value>(tool.planned?15:30)) return invalid(rule);
+      if(typeof value!=='number'||!Number.isInteger(value)||value<1||value>(tool.name==='search_memory'?15:30)) return invalid(rule);
     }else if(key==='tags'||key==='memory_types'){
       if(!Array.isArray(value)||value.some(item=>typeof item!=='string'||(key==='memory_types'&&!validKind(item)))||(key==='tags'&&value.length>10)) return invalid(rule);
     }else {
       if(typeof value!=='string'||(!value && rule.startsWith('Required'))) return invalid(key+' — '+rule);
+      if((key==='query'||key==='reason')&&!value.trim()) return invalid('Enter a nonblank '+key+'.');
+      if(key==='fact_id'&&!/^[a-z0-9][a-z0-9-]{0,62}\/[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value)) return invalid('Use the fact ID returned by search_memory.');
+      if(key==='invalid_at'&&Date.parse(value)>Date.now()) return invalid('Choose a cutoff at or before now.');
       const max:Record<string,number>={title:140,content:12000,reason:500,idempotency_key:128};
       if([...value].length>max[key] || (key==='project'&&!/^[a-z0-9][a-z0-9-]{0,62}$/.test(value)) ||
          (key==='memory_type'&&!validKind(value)) || (rule.startsWith('RFC')&&!validTimestamp(value)) ||
