@@ -22,7 +22,7 @@
 ## 3. Zero-Trust Tenant Isolation Invariants
 - `owner_id` MUST be derived exclusively from the verified JWT `sub` claim.
 - Every PostgreSQL query MUST include `WHERE owner_id = :owner_id`.
-- Every `graphiti-core` call MUST scope `group_id = f"{owner_id}:{project_slug}"`.
+- Every Graphiti call MUST scope the logical namespace `f"{owner_id}:{project_slug}"` via the approved SHA-256 encoding in [ADR-0007](adr/0007-graph-worker.md). Never accept a caller-supplied group or digest.
 - Cross-tenant lookups (e.g., requesting another user's `episode_id` or `fact_id`) MUST return `NOT_FOUND` (never leaking existence via `FORBIDDEN`).
 
 ---
@@ -72,3 +72,14 @@ reverse proxy for remote access. The issuer signs tokens externally.
 Transport authentication failures use 401 and scope failures use 403 with
 WWW-Authenticate. Domain or validation failures within a tool call return
 isError with a recovery hint. Never put a bearer token in a URL or a fixture.
+
+## Graph worker boundary
+
+Only trusted internal producers may write the ingestion stream. Never expose
+Redis or FalkorDB to clients. The worker uses the gateway's subject and episode
+reference to load the row, then derives the slug from the matching project.
+It masks title and body again, escapes markup and frames them as untrusted
+data. The ontology and extraction instructions are fixed in code. Model output
+cannot choose graph identity or invoke tools. Treat extracted facts as
+untrusted data even with prompt framing. The DLQ carries no raw input or
+exception text. Graphiti telemetry is disabled in the worker entry point.
