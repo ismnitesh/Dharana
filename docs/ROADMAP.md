@@ -55,6 +55,16 @@ Codex and human contributors should implement milestones sequentially. Each mile
   Public client metadata fetch, live deployment and onboarding are deferred.
 - **Exit Criteria:** Live HTTPS endpoint passes OAuth 2.1 discovery and end-to-end tool calls over TLS.
 
+### Milestone 3.1.1 — Production readiness and security hardening
+
+- [x] Patch the website selector dependency and run a clean build and audit.
+- [x] Check concurrent tenant isolation and duplicate writes on disposable storage.
+- [x] Restore SQL, queue and graph snapshots and verify signed reads after restart.
+- [x] Prepare a synthetic opt-in model test. Paid execution is deferred.
+- [x] Compare hosting costs and document the [release checklist](READINESS.md).
+- [ ] Verify the default branch alerts after merge, live provider quality and
+  production capacity before authorizing the live rollout.
+
 ### Milestone 3.2 — Client Onboarding
 - [ ] Register remote MCP in `codex` (`codex mcp add dharana --url https://dharana.niteshagrawal.net/mcp`) and `agy`
 - [ ] Connect and validate all 5 tools in Gemini Apps Developer Mode (`gemini.google.com/devmode`), confirming read-only badges and write confirmation cards
