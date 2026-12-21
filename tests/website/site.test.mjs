@@ -1,28 +1,52 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { historyAt } from '../../website/timeline.mjs';
+import {readFileSync,existsSync,readdirSync} from 'node:fs';
+import {snapshot,simulate,tools} from '../../website/src/model.ts';
 
-test('only decisions made by the selected date affect recall', () => {
-  assert.deepEqual([0, 1, 2].map(i => historyAt(i).database),
-    ['MongoDB', 'PostgreSQL', 'PostgreSQL']);
-  assert.equal(historyAt(0).events.length, 1);
-  assert.match(historyAt(2).events.at(-1), /Redis/);
+test('effective and recorded dates bound available decisions independently',()=>{
+  assert.equal(snapshot(1,5).database,'MongoDB');
+  assert.equal(snapshot(2,1).database,'MongoDB');
+  assert.equal(snapshot(2,2).database,'PostgreSQL');
+  assert.equal(snapshot(5,5).events.length,6);
+  assert.equal(snapshot(0,5).events.length,1);
+  assert.match(snapshot(3,3).events.at(-1).title,/Redis/);
+});
+test('sample requests work and invalid inputs have recovery instructions',()=>{
+  for(const tool of tools) assert.ok(!simulate(tool,tool.args).error_code,tool.name);
+  for(const args of [{}, {...tools[0].args,owner_id:'other'}, {...tools[0].args,project:'Bad slug'}])
+    assert.ok(simulate(tools[0],args).recovery_hint);
+});
+const root=new URL('../../website/dist/',import.meta.url);
+test('pages and local assets resolve on a static origin',()=>{
+  const files=readdirSync(root,{recursive:true}).filter(f=>f.endsWith('.html'));
+  assert.ok(files.length>=22);
+  for(const file of files){
+    const html=readFileSync(new URL(file,root),'utf8');
+    for(const [,path] of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)){
+      const url=new URL(path==='/'?'/index.html':path,'https://example.org');
+      const target=new URL(url.pathname.slice(1),root);
+      assert.ok(existsSync(target),file+' '+path);
+      if(url.hash) assert.ok(readFileSync(target,'utf8').includes('id="'+url.hash.slice(1)+'"'),path);
+    }
+  }
+  assert.ok(existsSync(new URL('pagefind/pagefind.js',root)));
+});
+test('recording guide covers all required inputs',()=>{
+  const guide=readFileSync(new URL('docs/record_memory.html',root),'utf8');
+  for(const key of ['project','title','content','memory_type']) assert.match(guide,new RegExp('<code>'+key+'</code>'));
 });
 
-test('page links resolve inside the static directory', () => {
-  const root = new URL('../../website/', import.meta.url);
-  const html = readFileSync(new URL('index.html', root), 'utf8');
-  for (const [, path] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
-    if (path.startsWith('#')) assert.ok(html.includes(`id="${path.slice(1)}"`), path);
-    else assert.ok(existsSync(new URL(path, root)), path);
+test('the full sitemap and accessible menu are available on every page',()=>{
+  const sitemap=readFileSync(new URL('sitemap.xml',root),'utf8');
+  for(const file of readdirSync(root,{recursive:true}).filter(path=>path.endsWith('.html')&&path!=='404.html')){
+    const page=readFileSync(new URL(file,root),'utf8');
+    assert.ok(page.includes('aria-controls="navigation"'),file);
+    assert.ok(sitemap.includes('/'+(file==='index.html'?'':file)+'</loc>'),file);
   }
 });
-
-test('the recording guide names every required field', () => {
-  const page = readFileSync(new URL('../../website/index.html', import.meta.url), 'utf8');
-  const guide = page.split('<code>record_memory</code>')[1].split('</details>')[0];
-  for (const field of ['project', 'title', 'content', 'memory_type']) {
-    assert.ok(guide.includes(`<code>${field}</code>`), field);
+test('timeline validation catches reversed bounds and out-of-range limits',()=>{
+  const timeline=tools.find(tool=>tool.name==='get_project_timeline');
+  for(const change of [{limit:31},{since:'2026-04-01T00:00:00Z'},{limit:1.2},{memory_types:['test']}]){
+    assert.equal(simulate(timeline,{...timeline.args,...change}).error_code,'INVALID_ARGUMENT');
   }
 });

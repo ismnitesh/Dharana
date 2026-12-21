@@ -1,0 +1,64 @@
+---
+import Layout from '../../Layout.astro';
+import {Code} from 'astro:components';
+import {tools} from '../../model';
+
+export function getStaticPaths(){
+ const files=import.meta.glob('../../guides/*.md',{eager:true});
+ const guides=Object.entries(files).map(([path,module]:[string,any])=>({
+   slug:path.split('/').pop()!.slice(0,-3),...module.frontmatter,
+   Content:module.Content,headings:module.getHeadings()
+ })).sort((a,b)=>a.order-b.order);
+ const entries=[...guides.filter(g=>g.order<10),...tools.map(tool=>({
+   slug:tool.name,title:tool.name,group:'MCP tools',tool,
+   headings:['Arguments','Example','Response','Recovery'].map(text=>({text,slug:text.toLowerCase()}))
+ })),...guides.filter(g=>g.order>=10)];
+ const menu=entries.map(({title,group,slug})=>({title,group,href:'/docs/'+slug+'.html'}));
+ return entries.map((entry,index)=>({params:{slug:entry.slug},props:{entry,index,menu}}));
+}
+const {entry,index,menu}=Astro.props;
+const {Content,tool}=entry;
+---
+<Layout title={entry.title+' guide'}>
+<div class="docs wrap">
+<aside><button id="contents" aria-expanded="false">Browse documentation ▾</button>
+<div id="chapters">{menu.map((item,i)=><>
+{item.group!==menu[i-1]?.group&&<small>{item.group}</small>}
+<a href={item.href} aria-current={index===i?'page':undefined}>{item.title}</a></>)}</div></aside>
+<div class="guide">
+<div data-pagefind-body>
+<small>{entry.group}</small>
+<h1 data-pagefind-meta="title">{entry.title}</h1>
+{tool?<><span class="status">{tool.planned?'Planned · 2.2':'Implemented'} · dharana:{tool.scope}</span>
+<p>{tool.description}</p>
+<h2 id="arguments">Arguments</h2>
+<dl>{Object.entries(tool.fields).map(([name,rule])=><><dt><code>{name}</code></dt><dd>{rule}</dd></>)}</dl>
+<h2 id="example">Example</h2>
+<p>Example arguments for <code>{tool.name}</code> in a fictional checkout project.</p>
+<Code code={JSON.stringify(tool.args,null,2)} lang="json" theme="github-dark"/>
+<a href={'/playground.html?tool='+tool.name}>Try in playground →</a>
+<h2 id="response">Response</h2>
+<Code code={JSON.stringify(tool.response,null,2)} lang="json" theme="github-dark"/>
+<p>{tool.note}</p>
+<h2 id="recovery">Recovery</h2>
+<p>{tool.planned?'This operation is absent from the current tool list. Check the server version before calling it.':'If validation fails, compare the arguments with tools/list. Send only the fields above. Request the indicated scope if access is denied.'}</p>
+<p>Keep credentials out of memory content. The authenticated user determines ownership. See <a href="/docs/errors.html">error recovery</a> and <a href="/docs/security.html">data handling</a>.</p>
+</>:<Content/>}
+</div>
+<div class="pager">{index>0&&<a href={menu[index-1].href}>← {menu[index-1].title}</a>}{menu[index+1]&&<a href={menu[index+1].href}>{menu[index+1].title} →</a>}</div>
+</div>
+<aside class="toc"><small>On this page</small>{entry.headings.map(h=><a href={'#'+h.slug}>{h.text}</a>)}</aside>
+</div>
+<script>
+const button=document.querySelector<HTMLButtonElement>('#contents')!;
+button.onclick=()=>button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'));
+const links=document.querySelectorAll<HTMLAnchorElement>('.toc a');
+function highlight(){
+ let current=links[0];
+ for(const link of links)if(document.getElementById(link.hash.slice(1))!.getBoundingClientRect().top<180)current=link;
+ for(const link of links)link.classList.toggle('active',link===current);
+}
+highlight();
+addEventListener('scroll',highlight,{passive:true});
+</script>
+</Layout>

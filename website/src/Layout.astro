@@ -1,0 +1,90 @@
+---
+import './style.css';
+const {title,description='Explore Dharana, a shared memory service for AI agents using the Model Context Protocol.'}=Astro.props;
+const links=[['/','Home'],['/playground.html','Playground'],['/architecture.html','Architecture'],['/docs/start.html','Docs'],['/roadmap.html','Roadmap'],['/faq.html','FAQ']];
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{title} · Dharana</title><meta name="description" content={description}/>
+<link rel="icon" href="/mark.svg"/>
+<script is:inline>try {document.documentElement.dataset.theme=localStorage.theme||'dark'} catch {}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="/"><img src="/mark.svg" width="40" height="40" alt=""/>Dharana</a>
+<nav id="navigation" aria-label="Main">{links.map(([url,name])=><a href={url} aria-current={(url==='/'?Astro.url.pathname==='/':Astro.url.pathname.startsWith(url.split('.')[0].replace('/start','')))?'page':undefined}>{name}</a>)}</nav>
+<div class="row">
+<button id="search" class="button small" aria-label="Search documentation"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search</span></button>
+<button id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Toggle navigation"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+<button id="theme" aria-label="Switch color theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button>
+</div>
+</div></header>
+<main id="main"><slot/></main>
+<footer class="wrap"><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt=""/>Dharana</a>
+{links.slice(1).map(([url,name])=><a href={url}>{name}</a>)}<a href="#main">Back to top ↑</a></footer>
+<dialog aria-label="Documentation search">
+<form method="dialog" class="row"><input autofocus type="search" placeholder="Search documentation…" aria-label="Search text"/><button class="button small">Close</button></form>
+<div aria-live="polite" id="results">Search for a tool, concept or error. Open with ⌘ K or Ctrl K.</div>
+</dialog>
+<script>
+const menu=document.querySelector<HTMLButtonElement>('#menu')!;
+menu.onclick=()=>menu.setAttribute('aria-expanded',String(menu.getAttribute('aria-expanded')!=='true'));
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&menu.getAttribute('aria-expanded')==='true'){
+   menu.setAttribute('aria-expanded','false');menu.focus();
+ }
+});
+const theme=document.querySelector<HTMLButtonElement>('#theme')!;
+theme.onclick=()=>{
+ const root=document.documentElement;
+ root.dataset.theme=root.dataset.theme==='light'?'dark':'light';
+ try {localStorage.theme=root.dataset.theme} catch {}
+};
+const dialog=document.querySelector('dialog')!;
+const field=dialog.querySelector('input')!;
+const results=document.querySelector('#results')!;
+document.querySelector<HTMLButtonElement>('#search')!.onclick=()=>dialog.showModal();
+document.addEventListener('keydown',event=>{
+ if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
+   event.preventDefault();dialog.showModal();field.focus();
+ }
+});
+field.oninput=async()=>{
+ const term=field.value.trim();
+ results.textContent=term?'Searching…':'Type a term to search the guides.';
+ if(!term)return;
+ try{
+  const path='/pagefind/pagefind.js';
+  const engine=await import(/* @vite-ignore */path);
+  const data=await engine.search(term);
+  const hits=await Promise.all(data.results.slice(0,10).map((item:{data:()=>Promise<{url:string,meta:{title:string},excerpt:string}>})=>item.data()));
+  if(term!==field.value.trim())return;
+  results.replaceChildren();
+  if(!hits.length)results.textContent='No results. Try “project” or “worker”.';
+  for(const hit of hits){
+   const link=document.createElement('a');
+   link.href=hit.url;
+   link.textContent=hit.meta.title;
+   const excerpt=document.createElement('p');
+   excerpt.textContent=hit.excerpt.replace(/<\/?mark>/g,'');
+   link.append(excerpt);
+   results.append(link);
+  }
+ } catch {results.textContent='Search requires the built site. Browse the Docs menu instead.'}
+};
+document.querySelectorAll('pre').forEach(pre=>{
+ const copy=document.createElement('button');
+ copy.className='copy';
+ copy.textContent='Copy';
+ copy.onclick=async()=>{
+   try{await navigator.clipboard.writeText(pre.innerText);copy.textContent='Copied'}
+   catch{copy.textContent='Select text to copy'}
+   setTimeout(()=>copy.textContent='Copy',2000);
+ };
+ pre.before(copy);
+});
+</script>
+</body></html>
