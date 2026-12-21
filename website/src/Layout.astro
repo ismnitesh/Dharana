@@ -26,7 +26,7 @@ const links=[['/','Home'],['/playground.html','Playground'],['/architecture.html
 <footer class="wrap"><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt=""/>Dharana</a>
 {links.slice(1).map(([url,name])=><a href={url}>{name}</a>)}<a href="#main">Back to top ↑</a></footer>
 <dialog aria-label="Documentation search">
-<form method="dialog" class="row"><input autofocus type="search" placeholder="Search documentation…" aria-label="Search text"/><button class="button small">Close</button></form>
+<div class="row"><input autofocus type="search" placeholder="Search documentation…" aria-label="Search text"/><form method="dialog"><button class="button small">Close</button></form></div>
 <div aria-live="polite" id="results">Search for a tool, concept or error. Open with ⌘ K or Ctrl K.</div>
 </dialog>
 <script>
@@ -52,6 +52,9 @@ document.addEventListener('keydown',event=>{
    event.preventDefault();dialog.showModal();field.focus();
  }
 });
+field.onkeydown=event=>{
+ if(event.key==='Enter'&&!event.isComposing) results.querySelector('a')?.click();
+};
 field.oninput=async()=>{
  const term=field.value.trim();
  results.textContent=term?'Searching…':'Type a term to search the guides.';

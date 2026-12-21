@@ -50,3 +50,15 @@ test('timeline validation catches reversed bounds and out-of-range limits',()=>{
     assert.equal(simulate(timeline,{...timeline.args,...change}).error_code,'INVALID_ARGUMENT');
   }
 });
+
+test('calendar validation rejects normalized dates and incomplete times',()=>{
+  const timeline=tools.find(tool=>tool.name==='get_project_timeline');
+  for(const since of ['2026-02-30T00:00:00Z','2026-02-21T00:00Z','2026-02-21T24:00:00Z']){
+    assert.equal(simulate(timeline,{...timeline.args,since}).error_code,'INVALID_ARGUMENT');
+  }
+  assert.ok(!simulate(timeline,{...timeline.args,since:'2024-02-29T16:00:00.456+05:30'}).error_code);
+});
+test('search has no implicit dialog close on Enter',()=>{
+  const page=readFileSync(new URL('docs/start.html',root),'utf8');
+  assert.doesNotMatch(page,/<form method="dialog"[^>]*>\s*<input[^>]*type="search"/);
+});

@@ -50,6 +50,13 @@ export const tools:Tool[]=[
     note:'Use a fact ID from a search result. An episode ID identifies an entire entry and cannot stand in for the fact ID. The sample has no effect on saved data.'},
 ];
 
+function validTimestamp(value:string){
+  const match=/^(\d{4}-\d\d-\d\d)T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value);
+  if(!match || match[1].startsWith('0000') || !Number.isFinite(Date.parse(value))) return false;
+  // Parse the calendar portion separately so offsets cannot shift the date.
+  return new Date(match[1]).toISOString().slice(0,10)===match[1];
+}
+
 function invalid(hint:string){
   return {error_code:'INVALID_ARGUMENT',message:'Invalid tool input.',recovery_hint:hint};
 }
@@ -70,7 +77,7 @@ export function simulate(tool:Tool,input:unknown):Record<string,unknown>{
       if(typeof value!=='string'||(!value && rule.startsWith('Required'))) return invalid(key+' — '+rule);
       const max:Record<string,number>={title:140,content:12000,reason:500,idempotency_key:128};
       if([...value].length>max[key] || (key==='project'&&!/^[a-z0-9][a-z0-9-]{0,62}$/.test(value)) ||
-         (key==='memory_type'&&!validKind(value)) || (rule.startsWith('RFC')&&(!/(Z|[+-]\d\d:\d\d)$/.test(value)||isNaN(Date.parse(value)))) ||
+         (key==='memory_type'&&!validKind(value)) || (rule.startsWith('RFC')&&!validTimestamp(value)) ||
          (key==='episode_id'&&!/^[a-f\d]{8}(-[a-f\d]{4}){3}-[a-f\d]{12}$/i.test(value))) return invalid(key+' — '+rule);
     }
   }
