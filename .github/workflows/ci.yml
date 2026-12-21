@@ -8,6 +8,13 @@ jobs:
   python:
     runs-on: ubuntu-latest
     services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 3s
+          --health-timeout 5s --health-retries 10
       postgres:
         image: postgres:16-alpine
         env:
@@ -31,6 +38,7 @@ jobs:
       - run: uv run --locked mypy src tests
       - name: Verify migrations and run unit and PostgreSQL tests
         env:
+          DHARANA_TEST_REDIS_URL: redis://127.0.0.1:6379
           DHARANA_POSTGRES_URL: postgresql+asyncpg://postgres:local-fixture-only@localhost:5432/dharana_test  # gitleaks:allow
         run: |
           export DHARANA_TEST_POSTGRES_URL="$DHARANA_POSTGRES_URL"

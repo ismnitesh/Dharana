@@ -54,3 +54,21 @@ Every PR touching `auth/`, `dlp/`, `db/`, `graph/`, or `mcp/` must pass automate
 3. Synthetic secrets across all categories above are replaced with `[REDACTED:...]` before hitting DB or worker.
 4. Prompt-injection payloads inside `record_memory` cannot alter extraction JSON schema or cross namespace boundaries.
 5. `TransportSecuritySettings` rejects disallowed `Host` and `Origin` headers.
+
+## Gateway configuration
+
+Set DHARANA_ISSUER to the exact issuer claim and DHARANA_JWKS_URL to its trusted
+signing key endpoint. Both must use HTTPS. The audience remains
+`https://dharana.niteshagrawal.net/mcp` even for local development. The gateway
+ignores token-supplied key URLs. It checks exp and sub, checks nbf when
+present, and refreshes cached signing keys after 600 seconds or on a new kid.
+Repeated unknown-key refreshes have a ten-second cooldown.
+
+The gateway rejects requests with duplicate authorization, Host or Origin
+headers. The trusted public host and loopback development hosts are allowed.
+If an Origin is supplied it must be the canonical HTTPS origin. Use a TLS
+reverse proxy for remote access. The issuer signs tokens externally.
+
+Transport authentication failures use 401 and scope failures use 403 with
+WWW-Authenticate. Domain or validation failures within a tool call return
+isError with a recovery hint. Never put a bearer token in a URL or a fixture.

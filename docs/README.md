@@ -21,3 +21,4 @@ All product specifications, architecture designs, security invariants, decision 
 - [ADR-0003: OAuth 2.1 Resource Server with CIMD Primary and DCR/Manual Fallback](./adr/0003-oauth21-resource-server-and-client-registration.md)
 - [ADR-0004 — Python project tooling and startup validation](./adr/0004-bootstrap-tooling.md)
 - [ADR-0005 — Tenant-scoped PostgreSQL writes and secret masking](./adr/0005-postgres-dlp.md)
+- [ADR-0006 — Authenticated stateless MCP gateway and Redis delivery](adr/0006-mcp-gateway.md)
