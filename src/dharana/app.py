@@ -28,6 +28,7 @@ from dharana.auth.metadata import METADATA, ORIGIN, READ, WRITE, challenge, meta
 from dharana.auth.verifier import Verifier
 from dharana.config import GatewaySettings
 from dharana.mcp.server import MemoryServer, failure, required_scope
+from dharana.retrieval.service import Embed, Retrieval
 
 BODY_LIMIT = 65536
 
@@ -35,6 +36,7 @@ BODY_LIMIT = 65536
 def create_app(
     settings: GatewaySettings | None = None,
     *,
+    embed_query: Embed | None = None,
     transport: httpx.AsyncBaseTransport | None = None,
 ) -> Starlette:
     config = settings or GatewaySettings()
@@ -53,7 +55,14 @@ def create_app(
     redis = Redis.from_url(
         str(config.redis_url), socket_connect_timeout=2, socket_timeout=2
     )
-    server = MemoryServer(async_sessionmaker(engine), redis, security, BODY_LIMIT)
+    sessions = async_sessionmaker(engine)
+    retrieval = Retrieval(
+        sessions,
+        str(config.falkordb_url),
+        config.search_api_key.get_secret_value() if config.search_api_key else None,
+        embed_query,
+    )
+    server = MemoryServer(sessions, redis, security, BODY_LIMIT, retrieval)
     app = server.streamable_http_app()
 
     @asynccontextmanager
@@ -65,6 +74,7 @@ def create_app(
             await http.aclose()
             await redis.aclose()
             await engine.dispose()
+            await retrieval.close()
 
     app.router.lifespan_context = lifespan
 

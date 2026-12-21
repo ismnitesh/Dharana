@@ -2,7 +2,7 @@
 
 from urllib.parse import urlsplit
 
-from pydantic import Field, PostgresDsn, RedisDsn, field_validator
+from pydantic import Field, PostgresDsn, RedisDsn, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -21,6 +21,7 @@ class Settings(BaseSettings):
 class GatewaySettings(Settings):
     """Only the gateway needs identity-provider configuration."""
 
+    search_api_key: SecretStr | None = None
     issuer: str
     jwks_url: str
 
