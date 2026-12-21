@@ -145,6 +145,7 @@ async def list_episodes(
     *,
     owner_id: str,
     project: str,
+    memory_types: list[str] | None = None,
     since: datetime | None = None,
     until: datetime | None = None,
     limit: int = 15,
@@ -161,6 +162,8 @@ async def list_episodes(
             Project.slug == project,
         )
     )
+    if memory_types is not None:
+        query = query.where(Episode.memory_type.in_(memory_types))
     if since is not None:
         query = query.where(Episode.created_at >= since)
     if until is not None:
@@ -170,3 +173,15 @@ async def list_episodes(
             query.order_by(Episode.created_at.desc(), Episode.id.desc()).limit(limit)
         )
     )
+
+
+async def project_slug(
+    session: AsyncSession, *, owner_id: str, episode: Episode
+) -> str:
+    return (
+        await session.scalars(
+            select(Project.slug).where(
+                Project.owner_id == owner_id, Project.id == episode.project_id
+            )
+        )
+    ).one()
