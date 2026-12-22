@@ -75,3 +75,52 @@ Keep it off production hosts. Before a separately approved live deployment:
    scoped tool calls, ingestion and monitoring. Keep the previous image
    available for rollback. This milestone adds no database migration.
 5. Begin client onboarding only after a successful live verification.
+
+## On-demand Mumbai pilot
+
+[ADR-0015](adr/0015-on-demand-ec2.md) proposes a single-host validation
+environment. The following `scripts/cloud.sh` operations are design targets.
+The script and cloud deployment do not yet exist.
+
+### Before the first session
+
+- Obtain approval for provisioning and the [budget](READINESS.md#on-demand-pilot-budget).
+  Confirm the AWS account, region, instance identity, DNS ownership and
+  notification recipient. Limit automation to the pilot resources and records.
+- Use a dedicated Compose definition. Keep the local shared identity, test
+  realm, development Keycloak mode and disposable credentials off this host.
+  Use production-mode Keycloak with its own persistent database and role.
+  Review the public issuer, JWKS endpoint and PKCE callbacks before exposure.
+- Publish only Nginx on TCP 443. Keep administration, data stores, metrics
+  and the gateway listener private. Plan Let's Encrypt DNS validation with
+  narrowly scoped credentials. Check expiry and renew before serving traffic
+  even after a long stop. Keep secrets outside the repository and logs.
+- Use synthetic records. Keep paid calls disabled. The production worker
+  requires provider credentials. A model-free remote trial needs an explicitly
+  isolated synthetic indexer before testing ingestion. Keep OpenAI extraction
+  and query embeddings behind separate cost and data-use approval.
+
+### Planned session controls
+
+| Operation | Expected behavior |
+| --- | --- |
+| `start` | Verify the target, start the stopped instance and arm a two-hour automatic stop independent of the client terminal. Check storage, service health and certificate validity. Publish the current address and verify DNS, TLS, OAuth discovery and signed calls before declaring readiness. |
+| `status` | Report instance state, shutdown deadline, DNS agreement, certificate expiry, service health, queue lag, pending jobs and dead letters without credentials or memory content. |
+| `backup` | Follow the [recovery checklist](READINESS.md#live-recovery-checklist). Capture a coordinated encrypted copy off the host, including identity state. Verify the copy and record the restore point. |
+| `stop` | Close ingress, withdraw pilot DNS records that reference the temporary address and allow cached records to expire. Drain work, flush persistent stores, shut down cleanly and confirm EC2 is stopped. Retain the volume. |
+
+Use the same stop procedure on timeout. Allow for DNS TTL and draining
+before the deadline. If draining stalls, preserve queued and pending work
+for reconciliation and report the incomplete drain. Alert on failures,
+including stale DNS, and verify the actual EC2 state independently.
+Never substitute termination or volume deletion for a failed stop.
+
+### Validation
+
+Exercise manual and automatic stops separately. Capture synthetic episode
+IDs before shutdown. On restart verify the current address, client identity,
+authenticated retrieval, graph provenance and queue recovery without
+duplicate indexing. Reject unauthenticated calls. Restore an encrypted
+backup into an isolated environment and measure missing writes and recovery
+time. Review actual charges before extending the pilot. The
+[live rollout gate](#live-rollout-gate) still applies.
