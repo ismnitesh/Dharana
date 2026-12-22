@@ -64,6 +64,8 @@ Codex and human contributors should implement milestones sequentially. Each mile
 - [x] Compare hosting costs and document the [release checklist](READINESS.md).
 - [x] Verify default branch alerts after merge. All three css-what alerts
   were fixed as of 2026-12-22.
+- [x] Measure [local gateway load](benchmarks/2026-12-22-local-load.md) and
+  [offline worker recovery](benchmarks/2026-12-22-offline-endurance.md).
 - [ ] Verify live provider quality and production capacity before live rollout.
 
 ### Milestone 3.1.2 — Offline local client testing
