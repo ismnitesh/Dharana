@@ -1,0 +1,41 @@
+# Overlay only for scripts/local.sh. No published ports or provider credentials.
+services:
+  postgres:
+    volumes: [sql-data:/var/lib/postgresql/data]
+  redis:
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [queue-data:/data]
+  graph:
+    volumes: [graph-data:/var/lib/falkordb/data]
+  identity-init:
+    image: redis:7-alpine
+    entrypoint: ["chown", "1000:0", "/identity"]
+    volumes: [identity-data:/identity]
+  keycloak:
+    depends_on:
+      identity-init:
+        condition: service_completed_successfully
+    volumes: [identity-data:/opt/keycloak/data/h2]
+  gateway:
+    image: dharana:local
+    volumes:
+      - ./local_bridge.py:/tmp/local_bridge.py:ro
+  migrate:
+    image: dharana:local
+  worker:
+    image: dharana:local
+    command: ["python", "/tmp/local_worker.py"]
+    volumes:
+      - ./local_worker.py:/tmp/local_worker.py:ro
+    environment:
+      DHARANA_POSTGRES_URL: postgresql+asyncpg://postgres:${PG_TEST_PASSWORD:?}@postgres/dharana_test
+      DHARANA_REDIS_URL: redis://redis:6379
+      DHARANA_FALKORDB_URL: redis://graph:6379
+    depends_on:
+      gateway:
+        condition: service_started
+volumes:
+  sql-data:
+  queue-data:
+  graph-data:
+  identity-data:

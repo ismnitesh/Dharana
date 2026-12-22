@@ -240,3 +240,10 @@ events. Measure tool time from dispatch through structured result construction,
 including validation errors. The HTTP counter covers requests reaching gateway
 middleware, excluding earlier edge or body-limit rejections. Collect on
 loopback within the same network namespace. See [ADR-0010](adr/0010-deployment-observability.md).
+
+## Local CLI trial
+
+The [offline trial](adr/0012-local-clients.md) adds a stdio adapter in the
+gateway container and a dedicated verbatim indexer in a separate worker.
+Only the test Compose overlay mounts these files. The shared service account
+is limited to this private stack. Never attach its stores to a live worker.

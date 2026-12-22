@@ -29,6 +29,8 @@ All product specifications, architecture designs, security invariants, decision 
 
 - [ADR-0011 — Website dependency and readiness tests](adr/0011-readiness.md)
 
+- [ADR-0012 — Local clients with a shared test identity](adr/0012-local-clients.md)
+
 ## Operations
 
 [Run the isolated TLS rehearsal and configure monitoring](DEPLOYMENT.md).

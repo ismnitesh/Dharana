@@ -65,6 +65,13 @@ Codex and human contributors should implement milestones sequentially. Each mile
 - [ ] Verify the default branch alerts after merge, live provider quality and
   production capacity before authorizing the live rollout.
 
+### Milestone 3.1.2 — Offline local client testing
+
+- [x] Keep local identity, queue, episodes and graph across container recreation.
+- [x] Exercise all five tools across two SDK sessions with no provider calls.
+- [x] Document [manual CLI registration](../README.md#offline-cli-trial).
+- [ ] Confirm a handoff in real Codex and agy sessions after manual registration.
+
 ### Milestone 3.2 — Client Onboarding
 - [ ] Register remote MCP in `codex` (`codex mcp add dharana --url https://dharana.niteshagrawal.net/mcp`) and `agy`
 - [ ] Connect and validate all 5 tools in Gemini Apps Developer Mode (`gemini.google.com/devmode`), confirming read-only badges and write confirmation cards
