@@ -108,3 +108,20 @@ CIMD fetches are an outbound trust boundary. Restrict domains and redirects
 and enforce network egress restrictions before allowing external metadata.
 Authorize dynamic registrations administratively. Keep anonymous registration
 disabled. No public issuer or audience change is part of the local setup.
+
+## Developer push checks
+
+Review scripts/pre-push before installation. In a standard checkout with
+Gitleaks 8.30.1 on PATH, no core.hooksPath override and no existing pre-push
+hook, run from the root
+
+```sh
+test ! -e .git/hooks/pre-push && install -m 755 scripts/pre-push .git/hooks/pre-push
+```
+
+If a hook already exists, integrate both checks, preserving the ref list on
+stdin for each. Review and refresh the copy after changes. The hook blocks
+main updates and scans the full available history of each pushed tip. Use
+a full clone. Other clones, GitHub edits and skipped hooks can bypass it.
+CI scans the checkout and HEAD history after upload. Keep the independent
+review and CI requirements in AGENTS.md. See [ADR-0014](adr/0014-repository-guards.md).

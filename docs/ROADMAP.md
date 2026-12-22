@@ -62,15 +62,17 @@ Codex and human contributors should implement milestones sequentially. Each mile
 - [x] Restore SQL, queue and graph snapshots and verify signed reads after restart.
 - [x] Prepare a synthetic opt-in model test. Paid execution is deferred.
 - [x] Compare hosting costs and document the [release checklist](READINESS.md).
-- [ ] Verify the default branch alerts after merge, live provider quality and
-  production capacity before authorizing the live rollout.
+- [x] Verify default branch alerts after merge. All three css-what alerts
+  were fixed as of 2026-12-22.
+- [ ] Verify live provider quality and production capacity before live rollout.
 
 ### Milestone 3.1.2 — Offline local client testing
 
 - [x] Keep local identity, queue, episodes and graph across container recreation.
 - [x] Exercise all five tools across two SDK sessions with no provider calls.
 - [x] Document [manual CLI registration](../README.md#offline-cli-trial).
-- [ ] Confirm a handoff in real Codex and agy sessions after manual registration.
+- [x] Confirm a handoff in real Codex and agy sessions in both directions
+  (maintainer verified on 2026-12-22).
 
 ### Milestone 3.2 — Client Onboarding
 - [ ] Register remote MCP in `codex` (`codex mcp add dharana --url https://dharana.niteshagrawal.net/mcp`) and `agy`
