@@ -142,6 +142,10 @@ The [local gateway load test](docs/benchmarks/2026-12-22-local-load.md)
 measured search and write latency, throughput, CPU and memory with 1–32
 concurrent clients. It covered queue acknowledgement with the worker stopped.
 
+The [offline endurance test](docs/benchmarks/2026-12-22-offline-endurance.md)
+tracked queue recovery, graph growth and retrieval over five minutes with
+Keycloak, TLS and the offline worker.
+
 Gateway integration tests use ephemeral signing keys and a mock JWKS endpoint.
 Set `DHARANA_TEST_REDIS_URL` to a separate disposable Redis 7 instance alongside
 the PostgreSQL test URL below. They write synthetic entries to both stores.
