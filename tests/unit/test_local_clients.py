@@ -93,3 +93,34 @@ def test_failed_seed_can_resume_without_rotating_credentials(tmp_path: Path) -> 
     assert start() == 0
     assert (directory / "realm.json").exists()
     assert (directory / "client").read_bytes() == original
+
+
+def test_unsupported_discovery_allows_legacy_initialization() -> None:
+    requests: list[str] = []
+
+    def serve(request: httpx.Request) -> httpx.Response:
+        if request.url.host == "keycloak":
+            return httpx.Response(200, json={"access_token": "fixture"})
+        requests.append(json.loads(request.content)["method"])
+        assert request.headers["authorization"] == "Bearer fixture"
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": 2, "result": {}})
+
+    with httpx.Client(transport=httpx.MockTransport(serve)) as client:
+        probe = {
+            "jsonrpc": "2.0",
+            "method": "server/discover",
+            "params": {
+                "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28"}
+            },
+        }
+        response = forward(client, json.dumps(dict(probe, id=1)).encode(), "fake")
+        assert response and response["id"] == 1 and response["error"]["code"] == -32601
+        assert forward(client, json.dumps(probe).encode(), "fake") is None
+        init = b'{"jsonrpc":"2.0","id":2,"method":"initialize",'
+        init += b'"params":{"protocolVersion":"2025-11-25"}}'
+        assert forward(client, init, "fake") == {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {},
+        }
+    assert requests == ["initialize"]

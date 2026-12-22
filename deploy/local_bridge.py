@@ -12,6 +12,16 @@ TOKEN = "https://keycloak:8443/realms/dharana/protocol/openid-connect/token"
 
 
 def forward(client: httpx.Client, line: bytes, secret: str) -> dict[str, Any] | None:
+    # agy probes discovery before falling back to the SDK's initialize flow.
+    message = json.loads(line)
+    if isinstance(message, dict) and message.get("method") == "server/discover":
+        if "id" not in message:
+            return None
+        return {
+            "jsonrpc": "2.0",
+            "id": message["id"],
+            "error": {"code": -32601, "message": "Method not found"},
+        }
     token = client.post(
         TOKEN,
         data={
