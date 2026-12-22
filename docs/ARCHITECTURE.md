@@ -241,6 +241,19 @@ including validation errors. The HTTP counter covers requests reaching gateway
 middleware, excluding earlier edge or body-limit rejections. Collect on
 loopback within the same network namespace. See [ADR-0010](adr/0010-deployment-observability.md).
 
+## Proposed Mumbai validation host
+
+The [on-demand pilot](adr/0015-on-demand-ec2.md) places the TLS proxy,
+gateway, worker, Keycloak, PostgreSQL 16, Redis 7 and FalkorDB on one EC2
+host. Keep PostgreSQL data for Dharana and Keycloak in separate databases.
+Persist both databases, Redis with append-only logging and FalkorDB
+snapshots on encrypted EBS. Back up identity and application state together
+off the host. The service is unavailable between sessions.
+
+The public resource remains `https://dharana.niteshagrawal.net/mcp`.
+Only the proxy accepts public connections. The [session controls](DEPLOYMENT.md#on-demand-mumbai-pilot)
+must handle address changes without changing the OAuth audience.
+
 ## Local CLI trial
 
 The [offline trial](adr/0012-local-clients.md) adds a stdio adapter in the

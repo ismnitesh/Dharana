@@ -34,6 +34,7 @@ All product specifications, architecture designs, security invariants, decision 
 - [ADR-0013 — Local discovery fallback](adr/0013-local-discovery.md)
 
 - [ADR-0014 — Repository safeguards](adr/0014-repository-guards.md)
+- [ADR-0015 — On-demand EC2 pilot in Mumbai](adr/0015-on-demand-ec2.md)
 
 ## Operations
 

@@ -76,6 +76,19 @@ Codex and human contributors should implement milestones sequentially. Each mile
 - [x] Confirm a handoff in real Codex and agy sessions in both directions
   (maintainer verified on 2026-12-22).
 
+### Milestone 3.1.3 — On-demand AWS validation
+
+- [x] Document the [Mumbai pilot](adr/0015-on-demand-ec2.md) and
+  [monthly budget](READINESS.md#on-demand-pilot-budget).
+- [ ] Approve infrastructure costs, DNS, identity and backup arrangements.
+- [ ] Implement and test [session controls](DEPLOYMENT.md#on-demand-mumbai-pilot)
+  and the dedicated persistent stack. Verify the two-hour timer and budget alert.
+- [ ] Validate TLS, OAuth, signed tool calls, queue recovery, manual and
+  timed stops, restart persistence, isolated restore and billed usage.
+- **Exit criteria:** Demonstrate retrieval of the same synthetic records
+  after restart, reconcile outstanding jobs and confirm stopped state.
+  Live provider and production rollout checks remain separate.
+
 ### Milestone 3.2 — Client Onboarding
 - [ ] Register remote MCP in `codex` (`codex mcp add dharana --url https://dharana.niteshagrawal.net/mcp`) and `agy`
 - [ ] Connect and validate all 5 tools in Gemini Apps Developer Mode (`gemini.google.com/devmode`), confirming read-only badges and write confirmation cards

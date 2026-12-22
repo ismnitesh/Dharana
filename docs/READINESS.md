@@ -68,25 +68,36 @@ results with the correct namespace and source ID. This can involve multiple
 billable requests. Discard the graph after the test. One example cannot
 establish real-world recall. Keep the offline benchmark for repeatability.
 
-## Illustrative monthly budget
+## On-demand pilot budget
 
-Use US dollars and a single Linux Lightsail instance with public IPv4 as a
-planning example. No hosting provider has been selected. Assume 40 GB-month
-of billable snapshots at $0.05 per GB-month, or $2 total.
+The [Mumbai pilot](adr/0015-on-demand-ec2.md) targets **US$5 per month**
+for occasional testing. Plan a US$10 monthly [AWS budget alert](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html). Billing
+notifications can arrive late and cannot cap spend. The planned
+[two-hour stop](DEPLOYMENT.md#on-demand-mumbai-pilot) limits unattended runtime.
 
-| Scenario | Compute | Snapshots | Monthly subtotal |
-| --- | ---: | ---: | ---: |
-| 4 GB development host | $24 | $2 | $26 |
-| 8 GB pilot host | $44 | $2 | $46 |
+Estimates checked 2026-12-22 use [Mumbai Linux On-Demand and gp3 rates](https://aws-pricing.com/ap-south-1.html)
+and [AWS public IPv4 pricing](https://aws.amazon.com/vpc/pricing/).
+Confirm rates in the target account before provisioning.
 
-Sources checked 2026-12-21 include [Lightsail pricing](https://aws.amazon.com/lightsail/pricing/)
-and [snapshot billing](https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-faq-snapshots.html).
-These single-host options have no failover. Measure memory and storage
-under representative traffic before selecting a plan. Add region-specific
-transfer overages, independent backups, domain fees, monitoring, taxes and
-any managed databases or IdP. Budget model usage separately by multiplying
-monthly extraction input, extraction output and embedding token volumes by
-their respective provider rates. Measure retries and query embeddings too.
+- Retain one 30 GB gp3 volume at $0.0912 per GB-month with baseline I/O.
+- Add $0.0896 per running hour for t3.large and $0.005 for one temporary IPv4.
+- Estimate in USD = `30 × 0.0912 + running hours × (0.0896 + 0.005)`.
+  Round only the final result. Hours include startup and shutdown.
+
+| Running hours in a month | Estimated monthly subtotal |
+| ---: | ---: |
+| 0 | $2.74 |
+| 5 | $3.21 |
+| 10 | $3.68 |
+| 20 | $4.63 |
+| 50 | $7.47 |
+
+[Stopping EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Stop_Start.html)
+ends compute charges while [EBS storage](https://aws.amazon.com/ebs/pricing/)
+continues billing. Release the temporary address on stop. Exclude taxes,
+DNS, backups, transfer, monitoring, secrets management, model usage and
+[surplus CPU credits](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-unlimited-mode.html)
+from these subtotals. Price those separately before approving the pilot.
 
 ## Release checklist
 
