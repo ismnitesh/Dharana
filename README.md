@@ -80,6 +80,12 @@ codex mcp add dharana-local -- sh "$PWD/scripts/local.sh" bridge
 agy mcp add dharana-local sh "$PWD/scripts/local.sh" bridge
 ```
 
+If agy stays on `initializing` after updating from an older checkout,
+quit agy and reopen it. Keep the existing registration. If Docker Desktop
+still serves an older bridge file, close local clients, run
+`sh scripts/local.sh down` followed by `sh scripts/local.sh up`, then reopen
+the clients. This preserves the named volumes.
+
 Start fresh CLI sessions with Docker running. Use synthetic prompts since
 the CLIs can send tool results to their own model providers.
 

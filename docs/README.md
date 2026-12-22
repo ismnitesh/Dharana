@@ -31,6 +31,8 @@ All product specifications, architecture designs, security invariants, decision 
 
 - [ADR-0012 — Local clients with a shared test identity](adr/0012-local-clients.md)
 
+- [ADR-0013 — Local discovery fallback](adr/0013-local-discovery.md)
+
 ## Operations
 
 [Run the isolated TLS rehearsal and configure monitoring](DEPLOYMENT.md).

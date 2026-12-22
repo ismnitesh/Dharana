@@ -247,3 +247,6 @@ The [offline trial](adr/0012-local-clients.md) adds a stdio adapter in the
 gateway container and a dedicated verbatim indexer in a separate worker.
 Only the test Compose overlay mounts these files. The shared service account
 is limited to this private stack. Never attach its stores to a live worker.
+
+The local adapter returns a [method-not-found response](adr/0013-local-discovery.md)
+for server/discover so clients can retry with initialize.
