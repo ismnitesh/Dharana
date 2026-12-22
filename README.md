@@ -56,6 +56,51 @@ the password placeholder with a URL-safe local password. Keep the file private.
 Run `docker compose up -d` and use `docker compose down` to stop the services.
 The standalone `docker-compose` command works too. Named volumes retain data.
 
+### Offline CLI trial
+
+Use a trusted checkout with Docker Desktop, OpenSSL 3 and uv. Run from the
+repository root. First setup may download images and locked packages.
+The private stack publishes no ports and needs no model keys or .env file.
+
+```sh
+sh scripts/local.sh up
+sh scripts/local.sh check
+```
+
+The check uses two MCP SDK sessions. It writes synthetic episodes, tests all
+five tools and verifies historical results after explicit invalidation.
+To test persistence, run `sh scripts/local.sh down`, then `sh scripts/local.sh up`
+and `sh scripts/local.sh check TRIAL_ID` with the printed trial slug.
+
+Register manually from this checkout only if you want both clients connected.
+The commands save an absolute script path. Check for existing entries first.
+
+```sh
+codex mcp add dharana-local -- sh "$PWD/scripts/local.sh" bridge
+agy mcp add dharana-local sh "$PWD/scripts/local.sh" bridge
+```
+
+Start fresh CLI sessions with Docker running. Use synthetic prompts since
+the CLIs can send tool results to their own model providers.
+
+1. Ask Codex to use dharana-local record_memory in project `mac-demo`, title
+   `Billing database`, type `decision`, source_agent `codex`, content
+   `Billing uses PostgreSQL for transactions.`
+2. Ask agy to use search_memory for `Billing` in `mac-demo`, then get_episode
+   on the returned ID. If still queued, check get_project_timeline and retry.
+3. Reverse the roles with a different decision. Both clients share read and
+   write access to the same test account. Verify the tool calls in each CLI.
+
+The worker indexes redacted text verbatim for keyword search. Use
+invalidate_fact for corrections. This trial skips embeddings, automatic
+contradiction detection and interactive OAuth. See [ADR-0012](docs/adr/0012-local-clients.md).
+
+Check services with `sh scripts/local.sh status`. Stop with `sh scripts/local.sh down`.
+Named Docker volumes and private credentials in `~/.local/share/dharana-local`
+persist. Keep them together and private. Rerun up to renew the local certificate
+before its 30-day expiry. To disconnect, run `codex mcp remove dharana-local`
+and `agy mcp remove dharana-local` before moving or switching this checkout.
+
 ### Run the gateway locally
 
 Start PostgreSQL and Redis. In the private `.env` file set `DHARANA_ISSUER`

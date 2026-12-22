@@ -2,6 +2,8 @@
 
 import asyncio
 import os
+from datetime import datetime
+from typing import Protocol
 from uuid import uuid4
 
 from graphiti_core import Graphiti
@@ -34,12 +36,25 @@ return 0
 """
 
 
+class Indexer(Protocol):
+    async def index(
+        self,
+        *,
+        owner_id: str,
+        project: str,
+        episode_id: str,
+        title: str,
+        content: str,
+        created_at: datetime,
+    ) -> None: ...
+
+
 class Worker:
     def __init__(
         self,
         sessions: async_sessionmaker[AsyncSession],
         redis: Redis,
-        engine: GraphEngine,
+        engine: Indexer,
         *,
         limit: int,
         backoff: float = 1,
