@@ -2,7 +2,7 @@
 
 [Release plan](plans/2026-12-28-public-release.md) · [Roadmap](ROADMAP.md) · [Operations checklist](READINESS.md)
 
-**2026-12-28 — Private.** Start A1, A2 and A3 together. Hosted access stays
+**2026-12-28 — Private.** Start A2 and A3 together. Hosted access stays
 closed. Roles are proposed owners. Replace the role with a handle when
 claimed. Update state to Doing, Blocked or Done in the same PR as the work.
 For Blocked, record the dependency and next decision. For Done, append a
@@ -22,7 +22,7 @@ do not establish hosted capacity.
 
 | ID | State | Owner | Action and completion criteria | Evidence |
 |---|---|---|---|---|
-| A1 | Open | Maintainer | Choose a license, review third-party code and asset rights, add LICENSE and align package and website notices. | Pending decision |
+| A1 | Done | Maintainer | Choose a license, review third-party code and asset rights, add LICENSE and align package and website notices. | 2026-12-28 [Apache-2.0](../LICENSE) · [Source and asset review](plans/2026-12-28-a1-license.md) |
 | A2 | Open | Security | Review all public-facing refs, history, personal details, deployment examples, PRs, logs and artifacts. Resolve disclosures and rescan all refs with Gitleaks. | Pending review |
 | A3 | Open | Web | Resolve both domutils development alerts (#4 and #5). Run npm ci, npm audit and npm test in website. Confirm alert closure and add website checks to CI. | Pending fix |
 | A4 | Open | Maintainer | Add CONTRIBUTING, code of conduct, issue and PR templates, changelog and root SECURITY.md with a tested private reporting route. | Pending PR |

@@ -1,9 +1,10 @@
 {
   "name": "dharana-site",
   "private": true,
+  "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "build": "astro build && node sitemap.mjs && pagefind --site dist",
+    "build": "astro build && node sitemap.mjs && pagefind --site dist && node licenses.mjs",
     "test": "tsc --noEmit && npm run build && node --test ../tests/website/*.test.mjs"
   },
   "devDependencies": {

@@ -84,3 +84,17 @@ test('retrieval examples enforce distinct search limits and valid corrections',(
   }
   assert.ok(!simulate(search,{...search.args,limit:15}).error_code);
 });
+
+test('static site ships the project license and upstream notices',()=>{
+  const read=path=>readFileSync(new URL(path,root),'utf8');
+  const license=read('../../LICENSE');
+  assert.match(license,/Apache License\s+Version 2\.0, January 2004/);
+  assert.equal(read('LICENSE.txt'),license);
+  const notices=read('THIRD-PARTY.txt');
+  for(const file of ['astro/LICENSE','pagefind/LICENSE/LICENSE','pagefind/LICENSE/LICENSE-vscode-ripgrep']){
+    assert.ok(notices.includes(read('../node_modules/'+file)),file);
+  }
+  for(const path of ['LICENSE.txt','THIRD-PARTY.txt']){
+    assert.ok(read('index.html').includes('href="/'+path+'"'),path);
+  }
+});
