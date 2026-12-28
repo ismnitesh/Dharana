@@ -201,3 +201,10 @@ uses synthetic data and its documentation search runs entirely in the browser.
 Run `sh deploy/rehearse.sh` from the repository root with Docker Compose,
 OpenSSL and uv available. See [Deployment and monitoring](docs/DEPLOYMENT.md)
 for the disposable Keycloak setup, private metrics and Grafana dashboard.
+
+## License
+
+Dharana's original code, documentation and website assets are licensed
+under the [Apache License, Version 2.0](LICENSE). Third-party components
+retain their own licenses. The website build includes the project license
+and third-party notices in `dist/LICENSE.txt` and `dist/THIRD-PARTY.txt`.
