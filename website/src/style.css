@@ -65,7 +65,7 @@ details { border-top: 1px solid var(--line); padding: 18px 0 }
 details:first-of-type { margin-top: 34px }
 summary { font-size: 19px; padding: 7px 0 }
 details p { max-width: 740px; margin-top: 10px }
-footer { padding: 35px 0 }
+footer { padding: 35px 0; font-size: 14px }
 footer .brand { font-size: 20px }
 @media (max-width: 850px) {
   .bar { flex-wrap: wrap; padding-top: 14px }
@@ -235,4 +235,11 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.7 ui-monospace,m
 @media(max-width:850px) {
   .bar:has(#menu[aria-expanded=true]) { z-index:1 }
   .bar:has(#menu[aria-expanded=true]) nav { max-height:calc(100dvh - var(--bar)) }
+}
+
+.hero .demo-link { margin-top: 16px; font-size: 15px }
+.sky .hero .demo-link a { color: #c7bcff; text-decoration: underline; text-underline-offset: 3px }
+@media(max-width: 370px) {
+  .hero .actions { flex-direction: column }
+  .hero .button { width: 100% }
 }
