@@ -38,6 +38,8 @@ All product specifications, architecture designs, security invariants, decision 
 
 ## Operations
 
+[Public release plan](plans/2026-12-28-public-release.md) · [Action tracker](PUBLIC_RELEASE.md)
+
 [Run the isolated TLS rehearsal and configure monitoring](DEPLOYMENT.md).
 
 [Production readiness checks, costs and rollout gates](READINESS.md).
