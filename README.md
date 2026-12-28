@@ -1,32 +1,110 @@
 # Dharana
 
-Centralized, bi-temporal memory and context service for AI agents, exposed as a remote **Model Context Protocol (MCP)** server over **Streamable HTTP** with **OAuth 2.1**.
+Dharana lets AI agents save a project decision, check its source and look up
+what was true on an earlier date. Five Model Context Protocol (MCP) tools
+share memory across sessions under one authenticated identity.
 
-## Why Dharana?
+**Local preview.** Hosted signup is closed. Try the full tool sequence
+without a model key or CLI account. For a browser simulation with invented
+data, see the [static playground setup](website/README.md).
 
-Engineering context gets trapped across terminal agents (`agy`, `codex`, Claude Code) and web/mobile chat sessions (Gemini). Dharana provides a single, authenticated memory layer so any connected agent can search resolved facts on demand instead of loading raw transcripts into context.
+## Offline CLI trial
 
-## Core Capabilities
+Use a trusted checkout with Docker Desktop, OpenSSL 3 and uv. Run from the
+repository root. First setup may download images and locked packages.
+The private stack publishes no ports and needs no model keys or .env file.
 
-- **Protocol-native remote MCP:** Single HTTPS `/mcp` endpoint (Streamable HTTP) with OAuth 2.1 Resource Server validation (RFC 9728 / RFC 8707).
-- **Bi-temporal knowledge graph:** Tracks `valid_from` / `invalid_at` state transitions so outdated decisions are superseded without losing history.
-- **Progressive disclosure:** Compact hybrid search (`search_memory`) paired with lazy episode retrieval (`get_episode`).
-- **Write-side guardrails:** Secret redaction (DLP), SHA-256 deduplication, and async entity/fact reconciliation.
+```sh
+uv sync --locked
+sh scripts/local.sh up
+sh scripts/local.sh check
+```
 
-## Planned Stack
+The check uses two MCP SDK sessions. It writes synthetic episodes, tests all
+five tools and verifies historical results after explicit invalidation.
+Look for `PASS trial-… both directions, five tools, DLP and historical retrieval`.
+Save the printed `trial-…` ID. To check persistence, replace `TRIAL_ID` below
+with that ID. The second check should report `retained timeline and history`.
 
-- **Gateway:** Python 3.12+, FastMCP (Official MCP Python SDK)
-- **Auth:** OAuth 2.1 (CIMD + DCR / Manual Client Registration)
-- **Storage:** PostgreSQL (episodes & audit) + `graphiti-core` (FalkorDB / Neo4j)
-- **Observability:** OpenTelemetry, Prometheus, Loki, Grafana
+```sh
+sh scripts/local.sh down
+sh scripts/local.sh up
+sh scripts/local.sh check TRIAL_ID
+sh scripts/local.sh down
+```
 
-## Status
+Run `sh scripts/local.sh status` to inspect services. Shutdown preserves
+named volumes and the local identity in `~/.local/share/dharana-local`.
+Keep them private and together. Run `up` again before connecting clients.
 
-**Phase 2** includes a local authenticated MCP gateway, durable redacted episodes and an async Graphiti worker.
+## What happens to the data?
+
+- **Browser playground.** The simulator runs on invented examples in your
+  browser. It makes no MCP calls.
+- **Offline trial.** The gateway masks detected secrets before PostgreSQL
+  storage. Redis queues references. A local worker indexes redacted text
+  in FalkorDB for keyword search. No model calls, embeddings, automatic
+  contradiction detection or interactive OAuth are involved.
+- **External services.** A connected CLI may forward results to its own
+  model provider. The optional [extraction worker](#run-the-extraction-worker)
+  sends redacted data to a provider and can incur charges. Redaction can miss
+  sensitive data. Use synthetic examples throughout.
+
+## Client compatibility
+
+| Client | Local trial | Hosted gateway |
+|---|---|---|
+| Codex CLI | Verified via local bridge | Unverified |
+| agy | Verified via local bridge | Unverified |
+| Claude Code | Unverified | Unverified |
+| Gemini Web and Apps | No local bridge tested | Unverified |
+
+The maintainer [verified both handoff directions](docs/ROADMAP.md) on
+2026-12-22. The automated check uses SDK sessions. It does not launch CLIs.
+
+### Connect Codex and agy
+
+Register manually from this checkout only if you want both clients connected.
+The commands save an absolute script path. Check for existing entries first.
+
+```sh
+codex mcp add dharana-local -- sh "$PWD/scripts/local.sh" bridge
+agy mcp add dharana-local sh "$PWD/scripts/local.sh" bridge
+```
+
+If agy stays on `initializing` after updating from an older checkout,
+quit agy and reopen it. Keep the existing registration. If Docker Desktop
+still serves an older bridge file, close local clients, run
+`sh scripts/local.sh down` followed by `sh scripts/local.sh up`, then reopen
+the clients. This preserves the named volumes.
+
+### Replay a correction
+
+Start fresh sessions with Docker running. Both clients can read and write
+the same test account. Use a fresh project slug for each run.
+
+1. Ask Codex to call `record_memory` in `billing-demo` with title
+   `Billing database`, memory_type `decision`, source_agent `codex` and
+   content `Billing uses SQLite.`
+2. Ask agy to call `get_project_timeline` and `get_episode` for that entry.
+   Wait for `indexed`, then call `search_memory` for `Billing`. Save the
+   returned `fact_id` and the current UTC time before making the correction.
+3. Ask agy to call `invalidate_fact` with that ID and reason `Migrated to PostgreSQL`.
+   Call `record_memory` in the same project with memory_type `decision`, source_agent `agy`, title
+   `Billing migration` and content `Billing uses PostgreSQL.`
+4. Once indexed, ask Codex to search for `Billing` again. Expect PostgreSQL.
+   Repeat with `as_of` set to the saved RFC 3339 time (for example,
+   `2026-12-22T10:00:00Z` if that was your actual check time). Expect SQLite.
+   Invalidation preserves the source episode and its history.
+
+See [local client design](docs/adr/0012-local-clients.md). Stop with
+`sh scripts/local.sh down`. Rerun `up` to renew the certificate before
+its 30-day expiry. To disconnect, run `codex mcp remove dharana-local` and
+`agy mcp remove dharana-local` before moving or switching this checkout.
 
 ## Working on Dharana
 
-Start with the [documentation index](docs/README.md) and [engineering rules](AGENTS.md).
+See [Contributing](CONTRIBUTING.md) and [private security reporting](SECURITY.md). Start with the [documentation index](docs/README.md) and [engineering rules](AGENTS.md).
 Track implementation progress in the [roadmap](docs/ROADMAP.md).
 
 | Repository skill | When to use it |
@@ -51,61 +129,10 @@ uv run pytest
 gitleaks detect --source . --redact --no-git
 ```
 
-For local storage, copy `.env.example` to `.env` on first use and replace
+For a separate development stack with local storage, copy `.env.example` to `.env` on first use and replace
 the password placeholder with a URL-safe local password. Keep the file private.
 Run `docker compose up -d` and use `docker compose down` to stop the services.
 The standalone `docker-compose` command works too. Named volumes retain data.
-
-### Offline CLI trial
-
-Use a trusted checkout with Docker Desktop, OpenSSL 3 and uv. Run from the
-repository root. First setup may download images and locked packages.
-The private stack publishes no ports and needs no model keys or .env file.
-
-```sh
-sh scripts/local.sh up
-sh scripts/local.sh check
-```
-
-The check uses two MCP SDK sessions. It writes synthetic episodes, tests all
-five tools and verifies historical results after explicit invalidation.
-To test persistence, run `sh scripts/local.sh down`, then `sh scripts/local.sh up`
-and `sh scripts/local.sh check TRIAL_ID` with the printed trial slug.
-
-Register manually from this checkout only if you want both clients connected.
-The commands save an absolute script path. Check for existing entries first.
-
-```sh
-codex mcp add dharana-local -- sh "$PWD/scripts/local.sh" bridge
-agy mcp add dharana-local sh "$PWD/scripts/local.sh" bridge
-```
-
-If agy stays on `initializing` after updating from an older checkout,
-quit agy and reopen it. Keep the existing registration. If Docker Desktop
-still serves an older bridge file, close local clients, run
-`sh scripts/local.sh down` followed by `sh scripts/local.sh up`, then reopen
-the clients. This preserves the named volumes.
-
-Start fresh CLI sessions with Docker running. Use synthetic prompts since
-the CLIs can send tool results to their own model providers.
-
-1. Ask Codex to use dharana-local record_memory in project `mac-demo`, title
-   `Billing database`, type `decision`, source_agent `codex`, content
-   `Billing uses PostgreSQL for transactions.`
-2. Ask agy to use search_memory for `Billing` in `mac-demo`, then get_episode
-   on the returned ID. If still queued, check get_project_timeline and retry.
-3. Reverse the roles with a different decision. Both clients share read and
-   write access to the same test account. Verify the tool calls in each CLI.
-
-The worker indexes redacted text verbatim for keyword search. Use
-invalidate_fact for corrections. This trial skips embeddings, automatic
-contradiction detection and interactive OAuth. See [ADR-0012](docs/adr/0012-local-clients.md).
-
-Check services with `sh scripts/local.sh status`. Stop with `sh scripts/local.sh down`.
-Named Docker volumes and private credentials in `~/.local/share/dharana-local`
-persist. Keep them together and private. Rerun up to renew the local certificate
-before its 30-day expiry. To disconnect, run `codex mcp remove dharana-local`
-and `agy mcp remove dharana-local` before moving or switching this checkout.
 
 ### Run the gateway locally
 
@@ -164,8 +191,11 @@ DHARANA_POSTGRES_URL="${DHARANA_TEST_POSTGRES_URL:?}" uv run alembic upgrade hea
 uv run pytest
 ```
 
-Without the test URL, PostgreSQL tests skip. CI provisions PostgreSQL 16,
-checks migration reversibility on an empty database and runs the full suite.
+Without the test URL, PostgreSQL tests skip. The [CI workflow](.github/workflows/ci.yml)
+checks migrations and runs pytest with PostgreSQL 16, Redis 7 and FalkorDB.
+Ruff, mypy, Compose validation, Gitleaks directory and history scans, and
+website audit, build and tests also run on pushes and pull requests. Live
+provider quality and hosted client handoffs remain unverified.
 
 ## Run the extraction worker
 

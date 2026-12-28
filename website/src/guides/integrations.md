@@ -3,9 +3,20 @@ title: Connect an agent
 group: Workflows
 order: 12
 ---
-Use the same project slug and authenticated user when moving between tools. This guide describes the connection requirements. End-to-end certification of individual clients is planned.
+Use the same project slug and authenticated user when moving between tools. Codex and agy were verified locally in both directions on 2026-12-22. Claude Code, Gemini and all hosted connections remain unverified. Hosted signup is closed.
 
-## Local verification
+## Local CLI bridge
+
+Run the [offline trial](/docs/start.html) first. Restart with `sh scripts/local.sh up` after shutdown. Check existing registrations before saving these absolute paths from the repository root.
+
+```sh
+codex mcp add dharana-local -- sh "$PWD/scripts/local.sh" bridge
+agy mcp add dharana-local sh "$PWD/scripts/local.sh" bridge
+```
+
+Restart the clients. Both can read and write the same test account. Use synthetic data because each CLI may send results to its own provider. To disconnect, run `codex mcp remove dharana-local` and `agy mcp remove dharana-local`, then `sh scripts/local.sh down`.
+
+## Separate HTTP gateway
 
 Start with [MCP Inspector](/docs/first.html) and the loopback gateway. Verify all five tools before troubleshooting an agent. A successful health probe alone does not establish permission.
 

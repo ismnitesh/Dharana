@@ -16,7 +16,7 @@ const script=[
  ['Codex','Order writes now use PostgreSQL. I’ll save the cutover date.',0,'A durable entry is queued. A new session can reference its ID.'],
  ['Gemini','New session. Which database should the checkout tests use?',2,'Look for recent decisions under the same user and project. The timeline returns summaries.'],
  ['Gemini','I found a cutover entry. Let me check the source.',1,'Follow the episode ID to read the full redacted entry.'],
- ['Gemini','Use PostgreSQL. The team switched on February 20 and recorded it on February 23.',1,'The answer comes from the recorded migration. Real client onboarding is planned.'],
+ ['Gemini','Use PostgreSQL. The team switched on February 20 and recorded it on February 23.',1,'The answer comes from the recorded migration. This Gemini handoff is simulated.'],
 ] as const;
 let position=0;
 let timer:number|undefined;
