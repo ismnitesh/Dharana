@@ -25,7 +25,7 @@ def seed() -> None:
             serviceAccountsEnabled=True,
             standardFlowEnabled=False,
             directAccessGrantsEnabled=False,
-            secret=os.environ["SMOKE_SECRET"],
+            secret="${SMOKE_SECRET}",
             optionalClientScopes=manual["optionalClientScopes"],
             protocolMappers=manual["protocolMappers"],
         )
@@ -98,7 +98,7 @@ def verify(client: httpx.Client) -> None:
         "Accept": "application/json, text/event-stream",
     }
 
-    def call(tool: str, **args: object) -> dict:
+    def call(tool: str, **args: object) -> dict[str, object]:
         response = client.post(
             RESOURCE,
             headers=headers,
@@ -112,7 +112,9 @@ def verify(client: httpx.Client) -> None:
         response.raise_for_status()
         result = response.json()["result"]
         assert not result["isError"]
-        return result["structuredContent"]
+        content = result["structuredContent"]
+        assert isinstance(content, dict)
+        return content
 
     receipt = call(
         "record_memory",

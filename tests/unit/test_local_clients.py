@@ -93,6 +93,12 @@ def test_failed_seed_can_resume_without_rotating_credentials(tmp_path: Path) -> 
     assert start() == 0
     assert (directory / "realm.json").exists()
     assert (directory / "client").read_bytes() == original
+    # Existing installations must replace the old generated import on next up.
+    realm = directory / "realm.json"
+    realm.write_text('{"legacy": true}')
+    assert start() == 0
+    assert json.loads(realm.read_text()) == {}
+    assert (directory / "client").read_bytes() == original
 
 
 def test_unsupported_discovery_allows_legacy_initialization() -> None:
