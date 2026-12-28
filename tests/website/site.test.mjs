@@ -147,3 +147,27 @@ test('visitors can find the repository and start from an empty directory',()=>{
   ]);
   assert.ok(guide.includes('href="/docs/integrations.html"'));
 });
+
+test('pages publish Open Graph and Twitter preview metadata with a 1200x630 PNG card',()=>{
+  const png=readFileSync(new URL('og.png',root));
+  assert.deepEqual([...png.subarray(0,8)],[0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]);
+  assert.equal(png.readUInt32BE(16),1200);
+  assert.equal(png.readUInt32BE(20),630);
+  const image='https://dharana.niteshagrawal.net/og.png';
+  for(const file of readdirSync(root,{recursive:true}).filter(f=>f.endsWith('.html'))){
+    const html=readFileSync(new URL(file,root),'utf8');
+    for(const tag of [
+      'property="og:title"',
+      'property="og:description"',
+      'property="og:type" content="website"',
+      'property="og:url" content="https://dharana.niteshagrawal.net/',
+      'property="og:image" content="'+image+'"',
+      'property="og:image:width" content="1200"',
+      'property="og:image:height" content="630"',
+      'name="twitter:card" content="summary_large_image"',
+      'name="twitter:image" content="'+image+'"',
+    ]){
+      assert.ok(html.includes(tag),file+' missing '+tag);
+    }
+  }
+});
