@@ -98,3 +98,15 @@ test('static site ships the project license and upstream notices',()=>{
     assert.ok(read('index.html').includes('href="/'+path+'"'),path);
   }
 });
+
+test('the offline trial is discoverable and distinguishes local and remote clients',()=>{
+  const start=readFileSync(new URL('docs/start.html',root),'utf8').replace(/<[^>]+>/g,'');
+  assert.ok(start.includes('sh scripts/local.sh check'));
+  assert.ok(start.includes('sh scripts/local.sh down'));
+  const guide=readFileSync(new URL('docs/integrations.html',root),'utf8');
+  assert.match(guide,/Codex and agy.*verified locally/i);
+  assert.match(guide,/Gemini.*unverified/i);
+  const roadmap=readFileSync(new URL('roadmap.html',root),'utf8');
+  assert.match(roadmap,/3\.1\.2/);
+  assert.match(roadmap,/FalkorDB/);
+});

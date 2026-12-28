@@ -10,7 +10,13 @@ Codex and human contributors should implement milestones sequentially. Each mile
 - [x] Initialize `pyproject.toml` (`uv`, Python 3.12+, `ruff`, `mypy --strict`, `pytest`, `pytest-asyncio`)
 - [x] Create `src/dharana/` package skeleton and `config.py` (`pydantic-settings`)
 - [x] Add `docker-compose.yml` (PostgreSQL 16, Redis 7, FalkorDB) and `.env.example`
-- [x] Add GitHub Actions CI workflow (`.github/workflows/ci.yml`: `ruff`, `mypy`, `pytest tests/unit`, `gitleaks`)
+- [x] Run [CI](../.github/workflows/ci.yml) on pushes and pull requests.
+  - `python` checks Ruff, mypy, migrations, pytest with PostgreSQL 16,
+    Redis 7 and FalkorDB, and Compose configuration.
+  - `secrets` scans files and Git history with Gitleaks.
+  - `website` installs locked packages on Node 26, audits dependencies,
+    checks TypeScript, builds the static site and runs Node tests.
+  Live model calls and real client handoffs require separate verification.
 - **Exit Criteria:** `uv sync && uv run ruff check . && uv run mypy src tests && uv run pytest tests/unit` all pass cleanly.
 
 ### Milestone 1.2 — PostgreSQL Persistence & DLP Redactor
@@ -90,7 +96,7 @@ Codex and human contributors should implement milestones sequentially. Each mile
   Live provider and production rollout checks remain separate.
 
 ### Milestone 3.2 — Client Onboarding
-- [ ] Register remote MCP in `codex` (`codex mcp add dharana --url https://dharana.niteshagrawal.net/mcp`) and `agy`
+- [ ] After hosted access is approved, register and verify remote Codex and agy.
 - [ ] Connect and validate all 5 tools in Gemini Apps Developer Mode (`gemini.google.com/devmode`), confirming read-only badges and write confirmation cards
 - [ ] Verify end-to-end terminal-to-Gemini-Web recall and cross-agent handoff
 - **Exit Criteria:** Live demo of `agy`/`codex` recording a memory and Gemini Web retrieving it with zero manual copying.

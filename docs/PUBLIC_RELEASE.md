@@ -2,7 +2,7 @@
 
 [Release plan](plans/2026-12-28-public-release.md) · [Roadmap](ROADMAP.md) · [Operations checklist](READINESS.md)
 
-**2026-12-28 — Private.** A1–A4 are complete. A5 is next. Hosted access stays
+**2026-12-28 — Private.** A1–A5 are complete. A6 is next. Hosted access stays
 closed. Roles are proposed owners. Replace the role with a handle when
 claimed. Update state to Doing, Blocked or Done in the same PR as the work.
 For Blocked, record the dependency and next decision. For Done, append a
@@ -26,8 +26,8 @@ do not establish hosted capacity.
 | A2 | Done | Security | Review all public-facing refs, history, personal details, deployment examples, PRs, logs and artifacts. Resolve disclosures and rescan all refs with Gitleaks. | 2026-12-28 [Disclosure review and decision](plans/2026-12-28-a2-disclosure.md#attribution-decision) |
 | A3 | Done | Web | Resolve all six domutils alerts (#4–#9) and add website checks to CI. | 2026-12-28 · Dependabot marked all six fixed after [PR #21](https://github.com/ismnitesh/Dharana/pull/21). [Website, Python and secrets checks passed on main](https://github.com/ismnitesh/Dharana/actions/runs/52253537931). |
 | A4 | Done | Maintainer | Add CONTRIBUTING, code of conduct, issue and PR templates, changelog and root SECURITY.md with a tested private reporting route. | 2026-12-28 · [Contributing](../CONTRIBUTING.md), [conduct](../CODE_OF_CONDUCT.md), [templates](../.github/), [changelog](../CHANGELOG.md) and [private reporting](../SECURITY.md). Maintainer approved the listed inbox and confirmed mail receipt. |
-| A5 | Open | Docs | Replace stale Phase 2 status. Lead with offline setup, demo, data flow, limitations and client matrix. Mark only local Codex and agy verified. Align website and roadmap with actual CI coverage. | Pending PR |
-| A6 | Waiting | QA | After A3 and A5, follow the [offline trial](../README.md#offline-cli-trial) from a fresh clone without keys. Verify five tools, historical lookup, restart with the printed trial ID and shutdown. | Pending trial |
+| A5 | Done | Docs | Replace stale Phase 2 status. Lead with offline setup, demo, data flow, limitations and client matrix. Mark only local Codex and agy verified. Align website and roadmap with actual CI coverage. | 2026-12-28 · [Trial and client matrix](../README.md#offline-cli-trial), [A5 plan](plans/2026-12-28-a5-local-first.md) and [site checks](../tests/website/site.test.mjs). Playwright verified the trial links, client guide, FAQ and roadmap locally. |
+| A6 | Open | QA | After A3 and A5, follow the [offline trial](../README.md#offline-cli-trial) from a fresh clone without keys. Verify five tools, historical lookup, restart with the printed trial ID and shutdown. | Pending trial |
 | A7 | Waiting | Release lead | After A1–A6, record candidate SHA, independent PASS, green python, secrets and website checks, final exposure review, release notes and settings checklist. | Pending candidate |
 | A8 | Waiting | Maintainer | After A7, record explicit publication approval for the SHA and destinations. Change visibility, require PRs and checks, block force pushes and deletion, enable available scanning and verify anonymous clone. | Pending approval |
 | A9 | Waiting | Release lead | After A8, publish the approved tag, notes and static site. Verify signed-out quickstart links, playground and reporting route. Confirm no hosted signup is advertised. | Pending URLs |
