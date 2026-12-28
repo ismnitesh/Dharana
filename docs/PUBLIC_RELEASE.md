@@ -2,7 +2,7 @@
 
 [Release plan](plans/2026-12-28-public-release.md) · [Roadmap](ROADMAP.md) · [Operations checklist](READINESS.md)
 
-**2026-12-28 — Private.** A1–A5 are complete. A6 is next. Hosted access stays
+**2026-12-28 — Private.** A1–A6 are complete. A7 is next. Hosted access stays
 closed. Roles are proposed owners. Replace the role with a handle when
 claimed. Update state to Doing, Blocked or Done in the same PR as the work.
 For Blocked, record the dependency and next decision. For Done, append a
@@ -27,10 +27,34 @@ do not establish hosted capacity.
 | A3 | Done | Web | Resolve all six domutils alerts (#4–#9) and add website checks to CI. | 2026-12-28 · Dependabot marked all six fixed after [PR #21](https://github.com/ismnitesh/Dharana/pull/21). [Website, Python and secrets checks passed on main](https://github.com/ismnitesh/Dharana/actions/runs/52253537931). |
 | A4 | Done | Maintainer | Add CONTRIBUTING, code of conduct, issue and PR templates, changelog and root SECURITY.md with a tested private reporting route. | 2026-12-28 · [Contributing](../CONTRIBUTING.md), [conduct](../CODE_OF_CONDUCT.md), [templates](../.github/), [changelog](../CHANGELOG.md) and [private reporting](../SECURITY.md). Maintainer approved the listed inbox and confirmed mail receipt. |
 | A5 | Done | Docs | Replace stale Phase 2 status. Lead with offline setup, demo, data flow, limitations and client matrix. Mark only local Codex and agy verified. Align website and roadmap with actual CI coverage. | 2026-12-28 · [Trial and client matrix](../README.md#offline-cli-trial), [A5 plan](plans/2026-12-28-a5-local-first.md) and [site checks](../tests/website/site.test.mjs). Playwright verified the trial links, client guide, FAQ and roadmap locally. |
-| A6 | Open | QA | After A3 and A5, follow the [offline trial](../README.md#offline-cli-trial) from a fresh clone without keys. Verify five tools, historical lookup, restart with the printed trial ID and shutdown. | Pending trial |
-| A7 | Waiting | Release lead | After A1–A6, record candidate SHA, independent PASS, green python, secrets and website checks, final exposure review, release notes and settings checklist. | Pending candidate |
+| A6 | Done | QA | After A3 and A5, follow the [offline trial](../README.md#offline-cli-trial) from a fresh clone without keys. Verify five tools, historical lookup, restart with the printed trial ID and shutdown. | 2026-12-28 · [Clean clone and restart verified](#a6-offline-trial) |
+| A7 | Open | Release lead | After A1–A6, record candidate SHA, independent PASS, green python, secrets and website checks, final exposure review, release notes and settings checklist. | Pending candidate |
 | A8 | Waiting | Maintainer | After A7, record explicit publication approval for the SHA and destinations. Change visibility, require PRs and checks, block force pushes and deletion, enable available scanning and verify anonymous clone. | Pending approval |
 | A9 | Waiting | Release lead | After A8, publish the approved tag, notes and static site. Verify signed-out quickstart links, playground and reporting route. Confirm no hosted signup is advertised. | Pending URLs |
+
+### A6 offline trial
+
+On 2026-12-28 a clean clone of [c965a2e](https://github.com/ismnitesh/Dharana/commit/c965a2eb74bfa9643f4e418c8916eeff5131c1f7)
+passed the [README trial](../README.md#offline-cli-trial) with Docker Desktop,
+OpenSSL 3.5.10 and `uv sync --locked`. No .env file or model keys were supplied.
+
+A temporary Docker wrapper selected a separate Compose project and image
+tag to protect existing volumes. The first probe stalled because the fresh
+home hid the Compose plugin from SDK subprocesses. After making the existing
+Docker configuration available there, the check passed with unchanged
+repository files.
+
+- Two SDK sessions exchanged synthetic records in both directions. The
+  [probe](../scripts/check-local.py) checked all five tools, secret masking,
+  explicit invalidation and historical lookup.
+- After `down` and `up`, `check` with the printed trial ID found both indexed
+  episodes and retrieved the earlier fact by its original episode ID.
+- Both shutdowns left zero trial containers. The four trial volumes persisted
+  until cleanup. The temporary clone, identity, volumes and image tag were
+  removed after verification.
+
+This exercise did not test hosted access, live model extraction or real CLI
+sessions. The earlier local CLI handoff is recorded in the [roadmap](ROADMAP.md).
 
 ## B. Invite-only hosted beta
 
