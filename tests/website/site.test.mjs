@@ -125,3 +125,25 @@ test('the offline trial is discoverable and distinguishes local and remote clien
   assert.match(roadmap,/3\.1\.2/);
   assert.match(roadmap,/FalkorDB/);
 });
+
+test('visitors can find the repository and start from an empty directory',()=>{
+  const repo='https://github.com/ismnitesh/Dharana';
+  for(const file of readdirSync(root,{recursive:true}).filter(f=>f.endsWith('.html'))){
+    const html=readFileSync(new URL(file,root),'utf8');
+    for(const tag of ['nav','footer']){
+      const section=html.split('<'+tag)[1]?.split('</'+tag+'>')[0];
+      assert.ok(section?.includes('href="'+repo+'"'),file+' '+tag);
+    }
+  }
+  const home=readFileSync(new URL('index.html',root),'utf8');
+  const intro=home.split('class="intro"')[1].split('class="art"')[0];
+  for(const url of [repo,'/docs/start.html#offline-trial','/playground.html']){
+    assert.ok(intro.includes('href="'+url+'"'),url);
+  }
+  const guide=readFileSync(new URL('docs/start.html',root),'utf8');
+  assert.deepEqual(codeLines(guide).slice(0,6),[
+    'git clone '+repo+'.git','cd Dharana','uv sync --locked',
+    'sh scripts/local.sh up','sh scripts/local.sh check','sh scripts/local.sh down',
+  ]);
+  assert.ok(guide.includes('href="/docs/integrations.html"'));
+});

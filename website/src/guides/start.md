@@ -3,40 +3,51 @@ title: Getting started
 group: Getting started
 order: 1
 ---
-Dharana gives engineering agents a shared record of what changed and why. Each agent connects to the same authenticated Model Context Protocol (MCP) gateway. The project slug groups entries within one account.
-
-## Choose a path
-
-- **Explore without setup.** Open the [playground](/playground.html) and play a handoff between two fictional agents. Inspect the JSON trace for each step.
-- **Try all five tools locally.** Run the offline trial below with synthetic data. No model key or CLI account is needed.
-- **Run the gateway with your own identity provider.** Follow [installation](/docs/install.html) with a local checkout and a configured identity provider.
-- **Use an existing development server.** Start with [your first memory](/docs/first.html) if you already have an access token.
+Dharana lets agents save a project decision and retrieve it in a later session. Start with the [browser playground](/playground.html) for a simulation, or run the real MCP tools on your computer. Hosted signup is closed.
 
 ## Offline trial
 
-Use Docker Desktop, OpenSSL 3 and uv in a trusted repository checkout. Run from the repository root. Initial setup downloads dependencies and images.
+Install Git, Docker Desktop, OpenSSL 3 or later and uv. Start Docker Desktop and check that `docker compose version` works. No model key, CLI account or .env file is required.
+
+### 1. Get the code
+
+Open a terminal and clone [Dharana on GitHub](https://github.com/ismnitesh/Dharana). If you already have a checkout, open its root directory and skip this block.
+
+```sh
+git clone https://github.com/ismnitesh/Dharana.git
+cd Dharana
+```
+
+### 2. Run all five tools
+
+Run these commands from the repository root. The first run downloads dependencies and Docker images.
 
 ```sh
 uv sync --locked
 sh scripts/local.sh up
 sh scripts/local.sh check
+```
+
+Look for `PASS` followed by a trial ID. Two test sessions save synthetic decisions, check redaction and retrieve a fact from before it was retired. Save the ID to [check persistence after a restart](https://github.com/ismnitesh/Dharana#offline-cli-trial).
+
+### 3. Try a handoff
+
+With the stack running, [connect Codex and agy](/docs/integrations.html). Both share the same local test account. Use invented data because a CLI can send results to its own provider.
+
+1. Ask Codex to save the decision “Billing uses PostgreSQL for transactions” in project `billing-demo` with `record_memory`.
+2. In a new agy session, ask for the latest decision in `billing-demo` using `get_project_timeline`.
+3. Ask agy to read the source with `get_episode` and confirm which database billing uses.
+
+### 4. Stop the trial
+
+```sh
 sh scripts/local.sh down
 ```
 
-Look for `PASS` and a trial ID. Two SDK sessions save synthetic decisions, verify redaction, invalidate facts and retrieve their history. Shutdown retains local Docker volumes and credentials. Keep both private.
+Shutdown preserves your Docker volumes and local credentials. Keep them private. Run `sh scripts/local.sh up` to start again.
 
-The local worker indexes redacted text for keyword search without model calls. Correct facts explicitly with [invalidate_fact](/docs/invalidate_fact.html). The [provider-backed worker](/docs/security.html) can send redacted content off the machine. A connected CLI may also send results to its own provider.
+## Beyond the trial
 
-See [client compatibility](/docs/integrations.html) before connecting an agent.
-
-## How a handoff works
-
-1. Save one short, self-contained engineering decision. Include the consequence and reason.
-2. In a fresh session, list recent entries for the same project. Read the titles and dates before selecting a source.
-3. Fetch the chosen entry by ID. Check whether a newer decision supersedes it before changing code.
-
-> All five tools run locally. [Search indexed facts](/docs/search_memory.html) or [retire a fact](/docs/invalidate_fact.html) while keeping its history. Public deployment is pending.
-
-## What to keep
-
-A useful memory might say “Use PostgreSQL for checkout because orders and payments must commit together. See migration 42.” Keep the code itself in version control. Do not paste logs, credentials or customer records.
+- The offline worker indexes redacted text for keyword search. Use [search_memory](/docs/search_memory.html) for historical lookups and [invalidate_fact](/docs/invalidate_fact.html) to retire outdated facts.
+- To use your own identity provider, follow [installation](/docs/install.html). The [provider-backed worker](/docs/security.html) can send redacted content off the machine.
+- Already have a development server and access token? [Record your first memory](/docs/first.html).

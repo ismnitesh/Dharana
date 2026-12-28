@@ -1,7 +1,7 @@
 ---
 import './style.css';
 const {title,description='Explore Dharana, a shared memory service for AI agents using the Model Context Protocol.'}=Astro.props;
-const links=[['/','Home'],['/playground.html','Playground'],['/architecture.html','Architecture'],['/docs/start.html','Docs'],['/roadmap.html','Roadmap'],['/faq.html','FAQ']];
+const links=[['/','Home'],['/playground.html','Playground'],['/architecture.html','Architecture'],['/docs/start.html','Docs'],['/roadmap.html','Roadmap'],['/faq.html','FAQ'],['https://github.com/ismnitesh/Dharana','GitHub']];
 ---
 <!doctype html>
 <html lang="en">
@@ -24,7 +24,7 @@ const links=[['/','Home'],['/playground.html','Playground'],['/architecture.html
 </div></header>
 <main id="main"><slot/></main>
 <footer class="wrap"><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt=""/>Dharana</a>
-{links.slice(1).map(([url,name])=><a href={url}>{name}</a>)}<a href="/LICENSE.txt" rel="license">Apache-2.0</a><a href="/THIRD-PARTY.txt">Third-party notices</a><a href="#main">Back to top ↑</a></footer>
+{links.slice(1).map(([url,name])=><a href={url}>{name}</a>)}<a href="https://github.com/ismnitesh/Dharana/blob/main/SECURITY.md">Report a vulnerability</a><a href="/LICENSE.txt" rel="license">Apache-2.0</a><a href="/THIRD-PARTY.txt">Third-party notices</a><a href="#main">Back to top ↑</a></footer>
 <dialog aria-label="Documentation search">
 <div class="row"><input autofocus type="search" placeholder="Search documentation…" aria-label="Search text"/><form method="dialog"><button class="button small">Close</button></form></div>
 <div aria-live="polite" id="results">Search for a tool, concept or error. Open with ⌘ K or Ctrl K.</div>
