@@ -2,7 +2,7 @@
 
 [Release plan](plans/2026-12-28-public-release.md) · [Roadmap](ROADMAP.md) · [Operations checklist](READINESS.md)
 
-**2026-12-28 — Public repository.** A1–A8 are complete. A9 awaits release approval. Hosted access stays
+**2026-12-28 — Public repository.** A1–A8 are complete. A9 is in progress. Hosted access stays
 closed. Roles are proposed owners. Replace the role with a handle when
 claimed. Update state to Doing, Blocked or Done in the same PR as the work.
 For Blocked, record the dependency and next decision. For Done, append a
@@ -30,7 +30,7 @@ do not establish hosted capacity.
 | A6 | Done | QA | After A3 and A5, follow the [offline trial](../README.md#offline-cli-trial) from a fresh clone without keys. Verify five tools, historical lookup, restart with the printed trial ID and shutdown. | 2026-12-28 · [Clean clone and restart verified](#a6-offline-trial) |
 | A7 | Done | Release lead | After A1–A6, record candidate SHA, independent PASS, green python, secrets and website checks, final exposure review, release notes and settings checklist. | 2026-12-28 · [Candidate 711c220, independent PASS, CI, exposure review, draft notes and settings checklist](plans/2026-12-28-a7-release-review.md) |
 | A8 | Done | Maintainer | After A7, record explicit publication approval for the SHA and destinations. Change visibility, require PRs and checks, block force pushes and deletion, enable available scanning and verify anonymous clone. | 2026-12-28 · [Publication and safeguards](#a8-public-repository) |
-| A9 | Waiting | Release lead | After A8, publish the approved tag, notes and static site. Verify signed-out quickstart links, playground and reporting route. Confirm no hosted signup is advertised. | Confirm the tag target, release notes and website destination before publishing. |
+| A9 | Doing | Release lead | After A8, publish the approved tag, notes and static site. Verify signed-out quickstart links, playground and reporting route. Confirm no hosted signup is advertised. | 2026-12-28 · [Alpha published, site update pending](#a9-alpha-release) |
 
 ### A6 offline trial
 
@@ -79,9 +79,24 @@ are enabled. On 2026-12-28 GitHub marked both initial findings fixed after
 reported zero findings and [all three quality gates](https://github.com/ismnitesh/Dharana/actions/runs/52270785245)
 passed at `d0f919a`.
 
-The maintainer's visibility change covered the repository. A9 needs
-separate approval for the release and site. Update the draft release
-links to the chosen tag target before publishing.
+### A9 alpha release
+
+On 2026-12-28 the maintainer approved the prerelease and static site update.
+The [v0.1.0-alpha prerelease and notes](https://github.com/ismnitesh/Dharana/releases/tag/v0.1.0-alpha)
+are public. The tag points to
+[765f049](https://github.com/ismnitesh/Dharana/commit/765f0491bd3ccdf281a9f5d340416852ad3f9dca).
+[CI](https://github.com/ismnitesh/Dharana/actions/runs/52271431671) and
+[CodeQL](https://github.com/ismnitesh/Dharana/actions/runs/52271430972)
+passed. Signed-out checks reached the release, quickstart and private
+reporting instructions.
+
+A clean build passed 16 website tests, npm audit and Gitleaks. A local
+browser check covered the trial link, search and simulated handoff.
+The maintainer will upload the [static build](../website/README.md)
+to the existing origin. After deployment verify the
+[public site](https://dharana.niteshagrawal.net/), quickstart, playground,
+search, license notices, reporting link and 404 page without signing in.
+Confirm hosted signup remains closed before marking A9 done.
 
 ## B. Invite-only hosted beta
 
