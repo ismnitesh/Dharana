@@ -2,7 +2,7 @@
 
 [Release plan](plans/2026-12-28-public-release.md) · [Roadmap](ROADMAP.md) · [Operations checklist](READINESS.md)
 
-**2026-12-28 — Private.** A1–A6 are complete. A7 is next. Hosted access stays
+**2026-12-28 — Private.** A1–A7 are complete. A8 requires explicit publication approval. Hosted access stays
 closed. Roles are proposed owners. Replace the role with a handle when
 claimed. Update state to Doing, Blocked or Done in the same PR as the work.
 For Blocked, record the dependency and next decision. For Done, append a
@@ -28,8 +28,8 @@ do not establish hosted capacity.
 | A4 | Done | Maintainer | Add CONTRIBUTING, code of conduct, issue and PR templates, changelog and root SECURITY.md with a tested private reporting route. | 2026-12-28 · [Contributing](../CONTRIBUTING.md), [conduct](../CODE_OF_CONDUCT.md), [templates](../.github/), [changelog](../CHANGELOG.md) and [private reporting](../SECURITY.md). Maintainer approved the listed inbox and confirmed mail receipt. |
 | A5 | Done | Docs | Replace stale Phase 2 status. Lead with offline setup, demo, data flow, limitations and client matrix. Mark only local Codex and agy verified. Align website and roadmap with actual CI coverage. | 2026-12-28 · [Trial and client matrix](../README.md#offline-cli-trial), [A5 plan](plans/2026-12-28-a5-local-first.md) and [site checks](../tests/website/site.test.mjs). Playwright verified the trial links, client guide, FAQ and roadmap locally. |
 | A6 | Done | QA | After A3 and A5, follow the [offline trial](../README.md#offline-cli-trial) from a fresh clone without keys. Verify five tools, historical lookup, restart with the printed trial ID and shutdown. | 2026-12-28 · [Clean clone and restart verified](#a6-offline-trial) |
-| A7 | Open | Release lead | After A1–A6, record candidate SHA, independent PASS, green python, secrets and website checks, final exposure review, release notes and settings checklist. | Pending candidate |
-| A8 | Waiting | Maintainer | After A7, record explicit publication approval for the SHA and destinations. Change visibility, require PRs and checks, block force pushes and deletion, enable available scanning and verify anonymous clone. | Pending approval |
+| A7 | Done | Release lead | After A1–A6, record candidate SHA, independent PASS, green python, secrets and website checks, final exposure review, release notes and settings checklist. | 2026-12-28 · [Candidate 711c220, independent PASS, CI, exposure review, draft notes and settings checklist](plans/2026-12-28-a7-release-review.md) |
+| A8 | Waiting | Maintainer | After A7, record explicit publication approval for the SHA and destinations. Change visibility, require PRs and checks, block force pushes and deletion, enable available scanning and verify anonymous clone. | Refresh the main tip and exposure checks after A7 merges, then obtain approval for the exact SHAs and destinations. |
 | A9 | Waiting | Release lead | After A8, publish the approved tag, notes and static site. Verify signed-out quickstart links, playground and reporting route. Confirm no hosted signup is advertised. | Pending URLs |
 
 ### A6 offline trial
