@@ -30,7 +30,7 @@ do not establish hosted capacity.
 | A6 | Done | QA | After A3 and A5, follow the [offline trial](../README.md#offline-cli-trial) from a fresh clone without keys. Verify five tools, historical lookup, restart with the printed trial ID and shutdown. | 2026-12-28 · [Clean clone and restart verified](#a6-offline-trial) |
 | A7 | Done | Release lead | After A1–A6, record candidate SHA, independent PASS, green python, secrets and website checks, final exposure review, release notes and settings checklist. | 2026-12-28 · [Candidate 711c220, independent PASS, CI, exposure review, draft notes and settings checklist](plans/2026-12-28-a7-release-review.md) |
 | A8 | Done | Maintainer | After A7, record explicit publication approval for the SHA and destinations. Change visibility, require PRs and checks, block force pushes and deletion, enable available scanning and verify anonymous clone. | 2026-12-28 · [Publication and safeguards](#a8-public-repository) |
-| A9 | Waiting | Release lead | After A8, publish the approved tag, notes and static site. Verify signed-out quickstart links, playground and reporting route. Confirm no hosted signup is advertised. | Review the initial scan results and confirm the tag target, release notes and website destination before publishing. |
+| A9 | Waiting | Release lead | After A8, publish the approved tag, notes and static site. Verify signed-out quickstart links, playground and reporting route. Confirm no hosted signup is advertised. | Confirm the tag target, release notes and website destination before publishing. |
 
 ### A6 offline trial
 
@@ -73,7 +73,11 @@ Force pushes and deletion are blocked. Fork workflows from outside
 contributors require approval. Secret scanning, push protection, private
 vulnerability reporting, Dependabot security updates and
 [CodeQL](https://github.com/ismnitesh/Dharana/actions/runs/52268502570)
-are enabled.
+are enabled. On 2026-12-28 GitHub marked both initial findings fixed after
+[PR #28](https://github.com/ismnitesh/Dharana/pull/28). The
+[main scan](https://github.com/ismnitesh/Dharana/actions/runs/52270784513)
+reported zero findings and [all three quality gates](https://github.com/ismnitesh/Dharana/actions/runs/52270785245)
+passed at `d0f919a`.
 
 The maintainer's visibility change covered the repository. A9 needs
 separate approval for the release and site. Update the draft release
