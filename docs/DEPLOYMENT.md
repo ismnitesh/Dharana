@@ -10,6 +10,12 @@ The script creates disposable keys, a one-day certificate and a service
 account in a temporary copy of the realm. It removes its own Compose project,
 volumes and temporary files on exit. Build cache and images can remain.
 
+Keycloak resolves the local client credential at import time. Keep rendered
+Compose configuration and Docker inspection output private. For an existing
+offline CLI trial, run `sh scripts/local.sh up` after upgrading to refresh
+the generated realm file. Keep the private client file and volumes together.
+See [ADR-0017](adr/0017-local-realm-import.md).
+
 Nginx serves the canonical domain via a Docker DNS alias. The gateway trusts
 the temporary certificate only inside the container. The check applies
 migrations, validates Nginx, exercises discovery, tests the metrics boundary

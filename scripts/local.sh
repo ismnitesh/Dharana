@@ -18,16 +18,18 @@ if [ "$1" = up ] && [ ! -d "$state" ]; then
   openssl rand -hex 24 > "$state/postgres"
   openssl rand -hex 32 > "$state/client"
 fi
-if [ "$1" = up ] && [ ! -s "$state/realm.json" ]; then
+if [ ! -s "$state/client" ] || [ ! -s "$state/postgres" ]; then
+  echo "Missing local credentials. Restore $state with its matching volumes." >&2
+  exit 1
+fi
+# Refresh older generated imports without rotating the persistent client.
+if [ "$1" = up ]; then
   export REALM_FILE="$state/realm.new"
-  SMOKE_SECRET=$(cat "$state/client")
-  export SMOKE_SECRET
   uv run --frozen python deploy/smoke.py seed
-  unset SMOKE_SECRET
   chmod 644 "$REALM_FILE"
   mv "$REALM_FILE" "$state/realm.json"
 fi
-if [ ! -s "$state/realm.json" ] || [ ! -s "$state/client" ] || [ ! -s "$state/postgres" ]; then
+if [ ! -s "$state/realm.json" ]; then
   echo "Missing local identity. Check $state and run sh scripts/local.sh up." >&2
   exit 1
 fi
@@ -35,7 +37,8 @@ export REALM_FILE="$state/realm.json" TLS_DIR="$state"
 PG_TEST_PASSWORD=$(cat "$state/postgres")
 export PG_TEST_PASSWORD
 compose() {
-  docker compose --env-file /dev/null -p dharana-local -f deploy/compose.yaml -f deploy/local.yaml "$@"
+  SMOKE_SECRET=$(cat "$state/client") docker compose --env-file /dev/null \
+    -p dharana-local -f deploy/compose.yaml -f deploy/local.yaml "$@"
 }
 bridge() {
   { cat "$state/client"; cat; } | compose exec -T gateway python /tmp/local_bridge.py
