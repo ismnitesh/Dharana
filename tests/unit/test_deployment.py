@@ -1,6 +1,9 @@
 import json
 from pathlib import Path
 
+import pytest
+
+from deploy.smoke import seed
 from dharana.auth.metadata import READ, RESOURCE, WRITE
 
 DEPLOY = Path("deploy")
@@ -27,3 +30,18 @@ def test_assets() -> None:
     dashboard = json.loads((DEPLOY / "dashboard.json").read_text())
     queries = [t["expr"] for p in dashboard["panels"] for t in p["targets"]]
     assert any("dharana_tool_seconds_bucket" in q for q in queries)
+
+
+def test_seed_uses_runtime_placeholder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = tmp_path / "realm.json"
+    monkeypatch.setenv("REALM_FILE", str(target))
+    monkeypatch.setenv("SMOKE_SECRET", "fixture-only")
+    seed()
+    assert "fixture-only" not in target.read_text()
+    realm = json.loads(target.read_text())
+    client = next(c for c in realm["clients"] if c["clientId"] == "local-smoke")
+    assert client["secret"] == "${SMOKE_SECRET}"
+    assert client["serviceAccountsEnabled"]
+    assert client["protocolMappers"] == realm["clients"][1]["protocolMappers"]

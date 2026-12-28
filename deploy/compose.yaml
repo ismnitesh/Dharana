@@ -28,6 +28,8 @@ services:
     image: falkordb/falkordb:latest
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.4
+    environment:
+      SMOKE_SECRET: ${SMOKE_SECRET:?Missing local test client credential}
     command: ["start-dev","--import-realm","--features=cimd,resource-indicators","--hostname=https://keycloak:8443","--http-enabled=false","--https-certificate-file=/tls/fullchain.pem","--https-certificate-key-file=/tls/privkey.pem"]
     volumes:
       - ${REALM_FILE:-./realm.json}:/opt/keycloak/data/import/dharana-realm.json:ro

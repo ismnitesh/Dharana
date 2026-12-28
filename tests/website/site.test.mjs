@@ -99,8 +99,23 @@ test('static site ships the project license and upstream notices',()=>{
   }
 });
 
+function codeLines(html){
+  const lines=[];
+  for(const [,block] of html.matchAll(/<pre\b[^>]*><code[^>]*>([\s\S]*?)<\/code><\/pre>/g)){
+    for(const line of block.split('\n')){
+      lines.push(Array.from(line.matchAll(/<span[^>]*>([^<]+)<\/span>/g),m=>m[1]).join(''));
+    }
+  }
+  return lines;
+}
+
+test('trial commands must be complete code lines',()=>{
+  const html='<p>sh scripts/local.sh check</p><pre><code><span>sh scripts/local.sh check-extra</span></code></pre>';
+  assert.deepEqual(codeLines(html),['sh scripts/local.sh check-extra']);
+});
+
 test('the offline trial is discoverable and distinguishes local and remote clients',()=>{
-  const start=readFileSync(new URL('docs/start.html',root),'utf8').replace(/<[^>]+>/g,'');
+  const start=codeLines(readFileSync(new URL('docs/start.html',root),'utf8'));
   assert.ok(start.includes('sh scripts/local.sh check'));
   assert.ok(start.includes('sh scripts/local.sh down'));
   const guide=readFileSync(new URL('docs/integrations.html',root),'utf8');
