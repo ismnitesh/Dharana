@@ -35,6 +35,7 @@ All product specifications, architecture designs, security invariants, decision 
 
 - [ADR-0014 — Repository safeguards](adr/0014-repository-guards.md)
 - [ADR-0015 — On-demand EC2 pilot in Mumbai](adr/0015-on-demand-ec2.md)
+- [ADR-0016 — Website domutils override and CI](adr/0016-website-domutils.md)
 
 ## Operations
 

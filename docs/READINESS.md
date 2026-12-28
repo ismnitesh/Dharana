@@ -6,13 +6,17 @@ onboarding as separate steps.
 
 ## Build dependencies
 
-From `website/`, run `npm ci`, `npm audit` and `npm test` with Node 22.18+
-or a compatible current release. The lockfile pins css-what 8.1.0 for both
+From `website/`, run `npm ci`, `npm audit` and `npm test` with Node 26
+to match the website CI job. The lockfile pins css-what 8.1.0 for both
 SVGO and css-select. Track the [selector](https://github.com/advisories/GHSA-4x64-245j-54h4),
 [second](https://github.com/advisories/GHSA-2xp8-p559-r942) and
 [third](https://github.com/advisories/GHSA-9j36-46c5-8qff) advisories.
 Check the default branch alerts again after merge. The override is temporary.
 See [ADR-0011](adr/0011-readiness.md).
+
+The css-select 6 override pins domutils 4.1.0. Verify `npm ls domutils`
+and confirm closure of Dependabot alerts #4–#9 on the default branch
+after merge. See [ADR-0016](adr/0016-website-domutils.md).
 
 ## Rehearse recovery
 
