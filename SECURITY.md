@@ -6,9 +6,9 @@ maintained release branches yet.
 
 ## Private contact
 
-While the repository is private, use an existing private channel with the
-maintainer. If you have no such channel, withhold sensitive details until
-a verified contact is listed here.
+Email the maintainer directly at [nkagrawal14@gmail.com](mailto:nkagrawal14@gmail.com).
+Send a short summary first if you need to arrange a secure way to share
+sensitive details.
 
 ## What to send
 
