@@ -126,6 +126,16 @@ test('the offline trial is discoverable and distinguishes local and remote clien
   assert.match(roadmap,/FalkorDB/);
 });
 
+test('the portfolio link appears once per page in the footer credit',()=>{
+  const link='href="https://niteshagrawal.net"';
+  for(const file of readdirSync(root,{recursive:true}).filter(f=>f.endsWith('.html'))){
+    const html=readFileSync(new URL(file,root),'utf8');
+    assert.equal(html.split(link).length-1,1,file);
+    const footer=html.split('<footer')[1]?.split('</footer>')[0];
+    assert.ok(footer?.includes('Built by <a '+link+'>Nitesh Agrawal'),file);
+  }
+});
+
 test('visitors can find the repository and start from an empty directory',()=>{
   const repo='https://github.com/ismnitesh/Dharana';
   for(const file of readdirSync(root,{recursive:true}).filter(f=>f.endsWith('.html'))){

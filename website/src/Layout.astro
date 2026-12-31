@@ -40,7 +40,8 @@ const links=[['/','Home'],['/playground.html','Playground'],['/architecture.html
 </div>
 </div></header>
 <main id="main"><slot/></main>
-<footer class="wrap"><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt=""/>Dharana</a>
+<footer class="wrap"><div><a class="brand" href="/"><img src="/mark.svg" width="32" height="32" alt=""/>Dharana</a>
+<span class="credit">Built by <a href="https://niteshagrawal.net">Nitesh Agrawal <span aria-hidden="true">↗</span></a></span></div>
 {links.slice(1).map(([url,name])=><a href={url}>{name}</a>)}<a href="https://github.com/ismnitesh/Dharana/blob/main/SECURITY.md">Report a vulnerability</a><a href="/LICENSE.txt" rel="license">Apache-2.0</a><a href="/THIRD-PARTY.txt">Third-party notices</a><a href="#main">Back to top ↑</a></footer>
 <dialog aria-label="Documentation search">
 <div class="row"><input autofocus type="search" placeholder="Search documentation…" aria-label="Search text"/><form method="dialog"><button class="button small">Close</button></form></div>
