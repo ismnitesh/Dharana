@@ -67,6 +67,7 @@ summary { font-size: 19px; padding: 7px 0 }
 details p { max-width: 740px; margin-top: 10px }
 footer { padding: 35px 0; font-size: 14px }
 footer .brand { font-size: 20px }
+footer .credit { display: block; margin-top: 4px; color: var(--muted); font-size: 13px }
 @media (max-width: 850px) {
   .bar { flex-wrap: wrap; padding-top: 14px }
   nav { order: 3; width: 100%; justify-content: space-between; margin: 7px 0 0; gap: 0; font-size: 14px }
